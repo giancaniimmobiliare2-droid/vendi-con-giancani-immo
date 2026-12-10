@@ -1,0 +1,82 @@
+name: "Build APK Vendi Con Giancani Immo"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-venditori-apk:
+    name: "Compila APK Release Firmato — Vendi Con Giancani Immo"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: "1. Checkout Repository"
+        uses: actions/checkout@v4
+
+      - name: "2. Configura Node.js 22"
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: "3. Configura Java JDK 21"
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: "4. Calcola Versione"
+        run: |
+          VER_DATE=$(TZ=Europe/Rome date +'%Y.%m.%d')
+          VER_NAME="${VER_DATE}-b${{ github.run_number }}"
+          VER_CODE="$(TZ=Europe/Rome date +'%y%m%d')$(printf '%02d' $(( ${{ github.run_number }} % 100 )))"
+          echo "APP_VERSION_NAME=${VER_NAME}" >> $GITHUB_ENV
+          echo "APP_VERSION_CODE=${VER_CODE}" >> $GITHUB_ENV
+
+      - name: "5. Prepara Keystore Permanente"
+        run: |
+          KEYSTORE_PATH="android/app/giancani-release.keystore"
+          if [ ! -f "$KEYSTORE_PATH" ]; then
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_PATH" \
+              -alias giancani_key -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass giancani2026 -keypass giancani2026 \
+              -dname "CN=Immobiliare Giancani, OU=Venditori, O=Immobiliare Giancani, L=Favara, ST=AG, C=IT"
+          fi
+
+      - name: "6. Sincronizza Capacitor Android"
+        run: |
+          npm ci || npm install
+          npx cap sync android
+
+      - name: "7. Compila APK Release Firmato"
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease -PappVersionCode=${APP_VERSION_CODE} -PappVersionName=${APP_VERSION_NAME}
+
+      - name: "8. Prepara APK e Carica Artifact"
+        run: |
+          RAW_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          NAMED_APK="Vendi_Con_Giancani_Immo_v${APP_VERSION_NAME}.apk"
+          cp "$RAW_APK" "$NAMED_APK"
+          echo "APK_PATH=$NAMED_APK" >> $GITHUB_ENV
+
+      - name: "9. Upload Artifact APK"
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vendi-Con-Giancani-Immo-APK
+          path: ${{ env.APK_PATH }}
+
+      - name: "10. Invia APK su Telegram se configurato"
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
+            -F "chat_id=${TELEGRAM_CHAT_ID}" \
+            -F "document=@${APK_PATH}" \
+            -F "caption=📱 Vendi Con Giancani Immo — v${APP_VERSION_NAME}%0AApp Ufficiale Venditori — Immobiliare Giancani"

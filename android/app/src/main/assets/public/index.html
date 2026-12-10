@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendi Con Giancani Immo</title>
+    <link rel="stylesheet" href="./css/app.css">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./assets/icon-192.png">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-brand">
+      <img src="./assets/logo_giancani.png" alt="Logo Immobiliare Giancani">
+      <div class="header-titles">
+        <h1>Vendi Con Giancani Immo</h1>
+        <span class="header-sub">Area Riservata Proprietari &amp; Venditori</span>
+      </div>
+    </div>
+    <span class="badge-venditori">Venditori</span>
+  </header>
+
+  <main class="main-container">
+    <section id="tab-home" class="tab-panel active">
+      <div class="card-kpi hero-card">
+        <h2>Vendi Casa al Massimo Valore</h2>
+        <p class="muted">L'app ufficiale per i proprietari che vogliono vendere con sicurezza, trasparenza e visibilità internazionale.</p>
+        <div class="pillars-grid">
+          <div class="pillar-item"><strong>🤝 Rapporti Umani</strong><span>Ascolto autentico, tutela legale e presenza costante fino al rogito.</span></div>
+          <div class="pillar-item"><strong>🚁 Droni 4K &amp; Video</strong><span>Riprese aeree cinematiche e dirette TV dedicate al tuo immobile.</span></div>
+          <div class="pillar-item"><strong>🎯 AI &amp; Targeting</strong><span>Incrocio mirato con acquirenti profilati e pronti all'acquisto.</span></div>
+        </div>
+      </div>
+
+      <div class="card-kpi">
+        <h3>Accesso Rapido Venditori</h3>
+        <div class="actions-grid">
+          <button type="button" class="btn-primary" onclick="switchTabById('tab-report')">📊 Report Proprietari</button>
+          <button type="button" class="btn-primary" onclick="switchTabById('tab-fascicolo')">📂 Fascicolo &amp; Documenti</button>
+          <button type="button" class="btn-primary" onclick="switchTabById('tab-diretta')">📺 Diretta Venditori Live</button>
+          <button type="button" class="btn-outline" onclick="apriIncaricoDigitale()">✍️ Incarico Digitale</button>
+        </div>
+      </div>
+
+      <div class="card-kpi contact-card">
+        <p><strong>Sede:</strong> Corso Vittorio Veneto 151, Favara (AG)</p>
+        <p><strong>Sito:</strong> <a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener">www.immobiliaregiancani.it</a></p>
+        <div class="actions-row">
+          <a class="btn-wa" href="https://wa.me/393201667156" target="_blank" rel="noopener">💬 WhatsApp 320 166 7156</a>
+          <a class="btn-outline" href="mailto:giancaniimmobiliare@gmail.com">✉️ Email</a>
+        </div>
+        <p class="brand-footer">— Immobiliare Giancani</p>
+      </div>
+    </section>
+
+    <section id="tab-report" class="tab-panel">
+      <div class="card-kpi">
+        <h2>📊 Report Andamento Proprietari</h2>
+        <p class="muted">Inserisci il tuo Codice Ticket (es. <code>ANN-1234</code>), nome o numero di telefono per aprire il report in tempo reale.</p>
+        <div class="input-form">
+          <input type="text" id="inpTicket" placeholder="Codice Ticket, Nome o Telefono">
+          <div class="actions-row">
+            <button type="button" class="btn-primary" onclick="apriReportVenditore()">📊 Apri Report Proprietari</button>
+            <button type="button" class="btn-outline" onclick="apriReportTrasparenza()">📈 Report Trasparenza Diretta</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="reportPreviewBox" class="card-kpi" style="display:none;">
+        <div class="preview-header">
+          <span id="reportStatusLbl">Anteprima Report Live</span>
+          <button type="button" class="btn-sm" onclick="apriEsternoReport()">↗️ Apri a Schermo Intero</button>
+        </div>
+        <div class="iframe-responsive">
+          <iframe id="reportFrame" title="Report Venditore Immobiliare Giancani"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-fascicolo" class="tab-panel">
+      <div class="card-kpi">
+        <div class="preview-header">
+          <h2>📂 Documenti Essenziali (6/6)</h2>
+          <span id="docsProgress" class="progress-pill">0 / 6 pronti</span>
+        </div>
+        <div id="checklistDocs" class="grid-documents"></div>
+        <div class="actions-row" style="margin-top:14px;">
+          <button type="button" class="btn-primary" onclick="apriStanzaDaria()">🤖 Carica in Stanza Live DarIA</button>
+          <button type="button" class="btn-outline" onclick="apriIncaricoDigitale()">✍️ Compila Incarico Digitale</button>
+        </div>
+      </div>
+
+      <div class="card-kpi">
+        <h3>📝 Richiedi Valutazione o Contatto Rapido</h3>
+        <div class="input-form">
+          <input type="text" id="inpPropNome" placeholder="Nome e Cognome Proprietario">
+          <input type="text" id="inpPropZona" placeholder="Comune e Via dell'immobile (es. Favara)">
+          <select id="inpPropTipo">
+            <option value="Appartamento">Appartamento</option>
+            <option value="Villa">Villa / Villetta</option>
+            <option value="Casa Indipendente">Casa Indipendente</option>
+            <option value="Locale Commerciale">Locale Commerciale</option>
+            <option value="Terreno">Terreno</option>
+          </select>
+          <input type="number" id="inpPropMq" placeholder="Superficie in metri quadri">
+          <textarea id="inpPropNote" rows="3" placeholder="Dettagli immobile (stato, piano, terrazza, garage...)"></textarea>
+          <button type="button" class="btn-wa" onclick="inviaValutazioneWhatsApp()">💬 Invia Richiesta su WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-diretta" class="tab-panel">
+      <div class="card-kpi">
+        <h2>📺 Diretta Venditori Interattiva</h2>
+        <p class="muted">7 Documenti, 7 Servizi esclusivi e rete internazionale su <strong>38 Paesi / 49 Portali</strong> — Immobiliare Giancani.</p>
+        <div class="actions-row" style="margin-top:12px;">
+          <button type="button" class="btn-primary" onclick="caricaDirettaVerticale()">📱 Diretta Mobile 9:16</button>
+          <button type="button" class="btn-outline" onclick="caricaDirettaOrizzontale()">🖥️ Diretta 16:9</button>
+          <button type="button" class="btn-sm" onclick="apriEsternoDiretta()">↗️ Apri Browser</button>
+        </div>
+      </div>
+      <div class="card-kpi" style="padding:10px;">
+        <div class="iframe-responsive iframe-tall">
+          <iframe id="direttaFrame" title="Diretta Venditori Immobiliare Giancani" allow="autoplay"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="active" data-tab="tab-home" onclick="cambiaTab(this)">🏠<span>Home</span></button>
+    <button type="button" data-tab="tab-report" onclick="cambiaTab(this)">📊<span>Report</span></button>
+    <button type="button" data-tab="tab-fascicolo" onclick="cambiaTab(this)">📂<span>Vendi &amp; Doc</span></button>
+    <button type="button" data-tab="tab-diretta" onclick="cambiaTab(this)">📺<span>Diretta TV</span></button>
+  </nav>
+
+  <div id="toastMsg" class="toast"></div>
+  <script src="./js/app.js"></script>
+</body>
+</html>
