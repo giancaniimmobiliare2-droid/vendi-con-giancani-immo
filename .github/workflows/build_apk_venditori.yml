@@ -70,13 +70,3 @@ jobs:
           name: Vendi-Con-Giancani-Immo-APK
           path: ${{ env.APK_PATH }}
 
-      - name: "10. Invia APK su Telegram se configurato"
-        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" \
-            -F "chat_id=${TELEGRAM_CHAT_ID}" \
-            -F "document=@${APK_PATH}" \
-            -F "caption=📱 Vendi Con Giancani Immo — v${APP_VERSION_NAME}%0AApp Ufficiale Venditori — Immobiliare Giancani"
