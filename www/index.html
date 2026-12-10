@@ -35,6 +35,7 @@
       <div class="card-kpi">
         <h3>Accesso Rapido Venditori</h3>
         <div class="actions-grid">
+          <button type="button" class="btn-primary" onclick="switchTabById('tab-cliente')">🔐 Area Cliente Immobile</button>
           <button type="button" class="btn-primary" onclick="switchTabById('tab-report')">📊 Report Proprietari</button>
           <button type="button" class="btn-primary" onclick="switchTabById('tab-fascicolo')">📂 Fascicolo &amp; Documenti</button>
           <button type="button" class="btn-primary" onclick="switchTabById('tab-diretta')">📺 Diretta Venditori Live</button>
@@ -50,6 +51,57 @@
           <a class="btn-outline" href="mailto:giancaniimmobiliare@gmail.com">✉️ Email</a>
         </div>
         <p class="brand-footer">— Immobiliare Giancani</p>
+      </div>
+    </section>
+
+    <section id="tab-cliente" class="tab-panel">
+      <div id="vpLoginBox" class="card-kpi">
+        <h2>🔐 Accesso Riservato Immobile</h2>
+        <p class="muted">Inserisci username e password ricevuti da Immobiliare Giancani per gestire il tuo singolo immobile, allegare foto o video e pubblicare nelle Storie ogni 4 ore.</p>
+        <div class="input-form">
+          <input type="text" id="vpUser" placeholder="Username cliente (es. venditore_demo)" autocomplete="username">
+          <input type="password" id="vpPass" placeholder="Password" autocomplete="current-password">
+          <button type="button" class="btn-primary" onclick="vpLogin()">🔓 Accedi al Mio Immobile</button>
+          <div id="vpLoginErr" class="err-box" style="display:none;"></div>
+        </div>
+      </div>
+
+      <div id="vpAreaImmobile" style="display:none; flex-direction:column; gap:14px;">
+        <div class="card-kpi hero-card">
+          <div class="preview-header">
+            <div>
+              <h2 id="vpImmobileTitle">Immobile Riservato</h2>
+              <span id="vpClienteBadge" class="header-sub"></span>
+            </div>
+            <button type="button" class="btn-sm" onclick="vpLogout()">🚪 Esci</button>
+          </div>
+          <div id="vpImmobileInfo" class="vp-info-box"></div>
+          <div id="vpCooldownBanner" class="vp-cooldown-banner">⏳ Verifica stato pubblicazione...</div>
+        </div>
+
+        <div class="card-kpi">
+          <div class="preview-header">
+            <h3>🖼️ Foto &amp; Video del Tuo Immobile</h3>
+            <label class="btn-sm" style="cursor:pointer;">
+              📎 Allega Foto/Video
+              <input type="file" id="vpUploadInput" accept="image/*,video/*" style="display:none;" onchange="vpUploadMedia(this)">
+            </label>
+          </div>
+          <p class="muted">Tocca una foto per generare la grafica 9:16 e pubblicarla nelle Storie di Facebook, Instagram e Threads.</p>
+          <div id="vpMediaGrid" class="vp-media-grid"></div>
+        </div>
+
+        <div class="card-kpi">
+          <h3>🎨 Scegli la Grafica &amp; Pubblica nelle Storie</h3>
+          <div class="input-form">
+            <select id="vpStileSelect" onchange="vpRedrawSelectedStory()"></select>
+            <div class="vp-canvas-wrap">
+              <canvas id="vpStoryCanvas" width="1080" height="1920"></canvas>
+            </div>
+            <button type="button" id="btnVpPubblica" class="btn-wa" onclick="vpPubblicaStoria()">📲 Pubblica nelle Storie (FB • IG • Threads)</button>
+            <div id="vpPublishResult" style="display:none;"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -127,14 +179,17 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
+  <nav class="bottom-nav bottom-nav-5">
     <button type="button" class="active" data-tab="tab-home" onclick="cambiaTab(this)">🏠<span>Home</span></button>
+    <button type="button" data-tab="tab-cliente" onclick="cambiaTab(this)">🔐<span>Il Mio Immobile</span></button>
     <button type="button" data-tab="tab-report" onclick="cambiaTab(this)">📊<span>Report</span></button>
     <button type="button" data-tab="tab-fascicolo" onclick="cambiaTab(this)">📂<span>Vendi &amp; Doc</span></button>
     <button type="button" data-tab="tab-diretta" onclick="cambiaTab(this)">📺<span>Diretta TV</span></button>
   </nav>
 
   <div id="toastMsg" class="toast"></div>
+  <script src="./js/story_styles.js"></script>
+  <script src="./js/portale_cliente.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>
