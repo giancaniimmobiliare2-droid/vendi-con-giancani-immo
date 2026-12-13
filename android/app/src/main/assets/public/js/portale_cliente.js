@@ -85,7 +85,98 @@ function vpStartTimer(cooldown) {
   }
 }
 
-function vpApplySessionUI(data, creds) {
+function vpRenderPortaliAndCounter(imm) {
+  const grid = document.getElementById('vpPortaliGrid');
+  const cntEl = document.getElementById('vpPortaliCount');
+  if (grid && typeof VP_PORTALI_UFFICIALI !== 'undefined' && Array.isArray(VP_PORTALI_UFFICIALI)) {
+    if (cntEl) cntEl.textContent = String(VP_PORTALI_UFFICIALI.length);
+    grid.innerHTML = VP_PORTALI_UFFICIALI.map((p) => (
+      `<a class="vp-portal-pill" href="${vpEscape(p.url)}" target="_blank" rel="noopener">` +
+      `<strong>🌐 ${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)}</span></a>`
+    )).join('');
+  }
+
+  if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
+    const val = vpCalcolaVisualizzazioniStimate(imm && imm.firstPubIso, (imm && imm.id) || 'giancani');
+    vpAnimateCounter('vpViewsCounter', val);
+    const subEl = document.getElementById('vpViewsSub');
+    if (subEl) {
+      const startDate = (imm && imm.firstPubIso) ? new Date(imm.firstPubIso) : new Date();
+      const days = Math.max(1, Math.floor((Date.now() - startDate.getTime()) / 86400000) + 1);
+      subEl.textContent = `Giorno ${days} di campagna • Crescita variabile giornaliera (da ~5.000 fino a ~550.000) — Immobiliare Giancani`;
+    }
+  }
+}
+
+function vpShowFoldersScreen() {
+  if (!vpSession || !vpSession.data) return;
+  const list = vpSession.data.immobiliList || [];
+  const fBox = document.getElementById('vpFoldersBox');
+  const fGrid = document.getElementById('vpFoldersGrid');
+  const area = document.getElementById('vpAreaImmobile');
+  if (!fBox || !fGrid || !list.length) return;
+
+  if (area) area.style.display = 'none';
+  fBox.style.display = 'block';
+  fGrid.innerHTML = list.map((it) => {
+    const can = it.cooldown && it.cooldown.canPublish;
+    const stato = can ? '🟢 Pronto ora' : `⏳ Pausa (${vpFormatCountdown(it.cooldown.remainingMs)})`;
+    return (
+      `<button type="button" class="vp-folder-card" onclick="vpSelectPropertyFolder('${vpEscape(it.id)}')">` +
+      `<strong>📁 ${vpEscape(it.indirizzo)}</strong>` +
+      `<span style="font-size:12px; color:#334155;">💰 ${vpEscape(it.prezzo)} • 📐 ${vpEscape(it.superficie)}</span>` +
+      `<span style="font-size:11.5px; font-weight:800; color:${can ? '#059669' : '#dc2626'};">${stato}</span>` +
+      `</button>`
+    );
+  }).join('');
+}
+
+async function vpSelectPropertyFolder(idImmobile) {
+  if (!vpSession) return;
+  mostraToast('Apertura cartella immobile...');
+  try {
+    const res = await vpPostApi({
+      action: 'venditore_login',
+      username: vpSession.username,
+      password: vpSession.password,
+      idImmobile: idImmobile
+    });
+    if (res && res.ok) {
+      vpSelectedPhoto = null;
+      vpSelectedDataUrl = '';
+      vpApplySessionUI(res, { username: vpSession.username, password: vpSession.password }, true);
+    }
+  } catch (e) {
+    mostraToast('Errore apertura cartella: ' + e.message);
+  }
+}
+
+function vpShowCelebration(res) {
+  const card = document.getElementById('vpCelebrationCard');
+  const docSlot = document.getElementById('vpDoctorSlot');
+  const linksBox = document.getElementById('vpCelebLinks');
+  if (!card) return;
+
+  if (docSlot && typeof vpGetHappyDoctorSvg === 'function') {
+    docSlot.innerHTML = vpGetHappyDoctorSvg();
+  }
+  const links = (res && res.links) || {};
+  if (linksBox) {
+    linksBox.innerHTML =
+      `<a href="${vpEscape(links.facebook || 'https://www.facebook.com/stories/234931856561526')}" target="_blank" rel="noopener">📘 Vedi Facebook Story</a>` +
+      `<a href="${vpEscape(links.instagram || 'https://www.instagram.com/giancani_immobiliare/')}" target="_blank" rel="noopener">📸 Vedi Instagram Story</a>` +
+      `<a href="${vpEscape(links.threads || 'https://www.threads.net/@giancani_immobiliare')}" target="_blank" rel="noopener">🧵 Vedi Post Threads</a>` +
+      (links.image ? `<a href="${vpEscape(links.image)}" target="_blank" rel="noopener">🖼️ Grafica 9:16 Creata</a>` : '') +
+      `<a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener">🏠 Sito Agenzia</a>`;
+  }
+
+  card.style.display = 'block';
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (typeof vpStartFireworks === 'function') vpStartFireworks('vpCelebCanvas');
+  if (typeof vpPlayHappyMusic === 'function') vpPlayHappyMusic();
+}
+
+function vpApplySessionUI(data, creds, forceOpenProperty) {
   vpSession = {
     username: creds.username,
     password: creds.password,
@@ -94,8 +185,20 @@ function vpApplySessionUI(data, creds) {
   localStorage.setItem(VP_SESSION_KEY, JSON.stringify({ username: creds.username, password: creds.password }));
 
   const loginBox = document.getElementById('vpLoginBox');
+  const foldersBox = document.getElementById('vpFoldersBox');
   const area = document.getElementById('vpAreaImmobile');
+  const backFoldersBtn = document.getElementById('vpBtnBackFolders');
   if (loginBox) loginBox.style.display = 'none';
+
+  const multiCount = (data.immobiliList || []).length;
+  if (backFoldersBtn) backFoldersBtn.style.display = multiCount > 1 ? 'inline-flex' : 'none';
+
+  if (multiCount > 1 && !forceOpenProperty) {
+    vpShowFoldersScreen();
+    return;
+  }
+
+  if (foldersBox) foldersBox.style.display = 'none';
   if (area) area.style.display = 'flex';
 
   const imm = data.immobile || {};
@@ -129,6 +232,7 @@ function vpApplySessionUI(data, creds) {
   vpPopulateStylesSelect();
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
+  vpRenderPortaliAndCounter(imm);
 }
 
 async function vpLogin() {
@@ -171,10 +275,15 @@ function vpLogout() {
   vpSelectedDataUrl = '';
   localStorage.removeItem(VP_SESSION_KEY);
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (typeof vpStopHappyMusic === 'function') vpStopHappyMusic();
   const loginBox = document.getElementById('vpLoginBox');
+  const foldersBox = document.getElementById('vpFoldersBox');
   const area = document.getElementById('vpAreaImmobile');
+  const celeb = document.getElementById('vpCelebrationCard');
   if (loginBox) loginBox.style.display = 'block';
+  if (foldersBox) foldersBox.style.display = 'none';
   if (area) area.style.display = 'none';
+  if (celeb) celeb.style.display = 'none';
   mostraToast('Disconnesso');
 }
 
@@ -230,6 +339,7 @@ async function vpSelectPhoto(idx) {
       action: 'venditore_media_base64',
       username: vpSession.username,
       password: vpSession.password,
+      idImmobile: vpSession.data?.immobile?.id || '',
       fileId: item.fileId || '',
       url: item.url || ''
     });
@@ -387,6 +497,7 @@ function vpUploadMedia(inputEl) {
         action: 'venditore_carica_media',
         username: vpSession.username,
         password: vpSession.password,
+        idImmobile: vpSession.data?.immobile?.id || '',
         fileName: file.name,
         mimeType: file.type || 'image/jpeg',
         base64Data: reader.result
@@ -432,6 +543,7 @@ async function vpPubblicaStoria() {
       action: 'venditore_pubblica_storia',
       username: vpSession.username,
       password: vpSession.password,
+      idImmobile: vpSession.data?.immobile?.id || '',
       stileGrafica: stileNome,
       imageBase64: imgB64
     });
@@ -445,6 +557,11 @@ async function vpPubblicaStoria() {
     }
 
     vpStartTimer(res.cooldown);
+    if (res.firstPubIso && vpSession.data && vpSession.data.immobile) {
+      vpSession.data.immobile.firstPubIso = res.firstPubIso;
+      vpRenderPortaliAndCounter(vpSession.data.immobile);
+    }
+    vpShowCelebration(res);
     if (resBox) {
       resBox.style.display = 'block';
       resBox.className = 'vp-pub-ok';
@@ -455,7 +572,7 @@ async function vpPubblicaStoria() {
         `🧵 Threads: ${vpEscape(res.canali?.threads || '')}<br>` +
         `⏳ Prossima pubblicazione disponibile tra 4 ore.<br>— Immobiliare Giancani`;
     }
-    mostraToast('Pubblicato! Pausa 4 ore avviata.');
+    mostraToast('🎉 Pubblicato! È andato tutto benissimo!');
   } catch (e) {
     mostraToast('Errore invio: ' + e.message);
   } finally {

@@ -1,0 +1,254 @@
+let vpCelebAnimId = null;
+let vpMusicCtx = null;
+
+function vpPlayHappyMusic() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (vpMusicCtx && vpMusicCtx.state !== 'closed') {
+      try { vpMusicCtx.close(); } catch (e) {}
+    }
+    const ctx = new AudioCtx();
+    vpMusicCtx = ctx;
+    const now = ctx.currentTime + 0.05;
+
+    // Melodia festosa in Do Maggiore (arpeggio brillante + armonia calda)
+    const melody = [
+      [523.25, 0.00, 0.18], // C5
+      [659.25, 0.16, 0.18], // E5
+      [783.99, 0.32, 0.18], // G5
+      [1046.5, 0.48, 0.34], // C6
+      [783.99, 0.84, 0.16], // G5
+      [880.00, 1.00, 0.18], // A5
+      [987.77, 1.18, 0.18], // B5
+      [1046.5, 1.36, 0.48], // C6
+      [659.25, 1.92, 0.16], // E5
+      [783.99, 2.08, 0.16], // G5
+      [1046.5, 2.24, 0.20], // C6
+      [1318.5, 2.46, 0.56], // E6
+      [1174.6, 3.04, 0.18], // D6
+      [1318.5, 3.22, 0.20], // E6
+      [1567.98, 3.44, 0.72] // G6 finale luminoso
+    ];
+
+    const chords = [
+      [261.63, 0.00, 1.80], // C4
+      [349.23, 1.85, 1.15], // F4
+      [392.00, 3.02, 1.25]  // G4
+    ];
+
+    function playTone(freq, startOffset, dur, vol, type) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'triangle';
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      gain.gain.setValueAtTime(0.0001, now + startOffset);
+      gain.gain.exponentialRampToValueAtTime(vol, now + startOffset + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.04);
+    }
+
+    melody.forEach((n) => playTone(n[0], n[1], n[2], 0.16, 'triangle'));
+    chords.forEach((c) => playTone(c[0], c[1], c[2], 0.06, 'sine'));
+  } catch (e) {}
+}
+
+function vpStopHappyMusic() {
+  try {
+    if (vpMusicCtx && vpMusicCtx.state !== 'closed') {
+      vpMusicCtx.close();
+      vpMusicCtx = null;
+    }
+  } catch (e) {}
+}
+
+function vpStartFireworks(canvasId) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  if (vpCelebAnimId) cancelAnimationFrame(vpCelebAnimId);
+
+  const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : null;
+  canvas.width = Math.max(340, Math.round((rect && rect.width) || 400));
+  canvas.height = Math.max(420, Math.round((rect && rect.height) || 460));
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const H = canvas.height;
+  const colors = ['#facc15', '#ef4444', '#10b981', '#38bdf8', '#f97316', '#ec4899', '#a855f7'];
+
+  const confetti = [];
+  for (let i = 0; i < 85; i++) {
+    confetti.push({
+      x: Math.random() * W,
+      y: Math.random() * H - H,
+      w: 6 + Math.random() * 8,
+      h: 4 + Math.random() * 10,
+      vy: 1.8 + Math.random() * 2.8,
+      vx: (Math.random() - 0.5) * 2.2,
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.18,
+      ribbon: i % 3 === 0,
+      color: colors[i % colors.length]
+    });
+  }
+
+  const sparks = [];
+  function spawnBurst() {
+    const cx = 60 + Math.random() * (W - 120);
+    const cy = 60 + Math.random() * (H * 0.45);
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    for (let k = 0; k < 28; k++) {
+      const ang = (Math.PI * 2 * k) / 28 + Math.random() * 0.15;
+      const spd = 1.6 + Math.random() * 4.2;
+      sparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        alpha: 1,
+        color: col
+      });
+    }
+  }
+
+  spawnBurst();
+  let frame = 0;
+  const startTs = Date.now();
+
+  function tick() {
+    ctx.clearRect(0, 0, W, H);
+    frame += 1;
+    if (frame % 38 === 0 && Date.now() - startTs < 11000) {
+      spawnBurst();
+    }
+
+    // Coriandoli & Nastrini
+    for (let i = 0; i < confetti.length; i++) {
+      const c = confetti[i];
+      c.x += c.vx + Math.sin(frame * 0.05 + i) * 0.5;
+      c.y += c.vy;
+      c.rot += c.vrot;
+      if (c.y > H + 20) {
+        c.y = -20;
+        c.x = Math.random() * W;
+      }
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.fillStyle = c.color;
+      if (c.ribbon) {
+        ctx.fillRect(-c.w / 2, -c.h, c.w * 0.55, c.h * 2.2);
+      } else {
+        ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+      }
+      ctx.restore();
+    }
+
+    // Fuochi d'artificio
+    for (let j = sparks.length - 1; j >= 0; j--) {
+      const s = sparks[j];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.06;
+      s.alpha -= 0.018;
+      if (s.alpha <= 0.02) {
+        sparks.splice(j, 1);
+        continue;
+      }
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    if (Date.now() - startTs < 14000) {
+      vpCelebAnimId = requestAnimationFrame(tick);
+    } else {
+      ctx.clearRect(0, 0, W, H);
+    }
+  }
+
+  vpCelebAnimId = requestAnimationFrame(tick);
+}
+
+function vpGetHappyDoctorSvg() {
+  return (
+    '<svg viewBox="0 0 140 140" width="110" height="110" aria-label="Dottore Felice">' +
+    '<circle cx="70" cy="70" r="66" fill="#fef9c3" stroke="#cfa853" stroke-width="4"/>' +
+    // Camice bianco & cravatta
+    '<path d="M26 132 C28 102 45 94 70 94 C95 94 112 102 114 132 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>' +
+    '<polygon points="70,96 63,115 70,128 77,115" fill="#dc2626"/>' +
+    // Stetoscopio
+    '<path d="M48 96 C46 116 58 124 70 124 C82 124 94 116 92 96" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="92" cy="116" r="6" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>' +
+    // Testa e capelli
+    '<circle cx="70" cy="58" r="28" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
+    '<path d="M43 52 C44 30 96 30 97 52 C88 40 52 40 43 52 Z" fill="#334155"/>' +
+    // Occhiali e occhi felici
+    '<circle cx="59" cy="56" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>' +
+    '<circle cx="81" cy="56" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>' +
+    '<line x1="67" y1="56" x2="73" y2="56" stroke="#0f172a" stroke-width="2.2"/>' +
+    '<circle cx="59" cy="56" r="2.6" fill="#0f172a"/>' +
+    '<circle cx="81" cy="56" r="2.6" fill="#0f172a"/>' +
+    // Guance e grande sorriso entusiasta
+    '<circle cx="50" cy="65" r="4" fill="#fca5a5" opacity="0.7"/>' +
+    '<circle cx="90" cy="65" r="4" fill="#fca5a5" opacity="0.7"/>' +
+    '<path d="M56 68 Q70 81 84 68" fill="#ffffff" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round"/>' +
+    // Pollice alzato
+    '<g transform="translate(99,84)">' +
+    '<rect x="0" y="10" width="16" height="16" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
+    '<path d="M4 10 L4 2 C4 -2 10 -2 10 3 L10 10" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
+    '</g>' +
+    '</svg>'
+  );
+}
+
+function vpCalcolaVisualizzazioniStimate(firstPubIso, seedStr) {
+  const startMs = firstPubIso ? new Date(firstPubIso).getTime() : Date.now();
+  const safeStart = isNaN(startMs) ? Date.now() : startMs;
+  const daysElapsed = Math.max(1, Math.floor((Date.now() - safeStart) / 86400000) + 1);
+
+  let seed = 0;
+  const s = String(seedStr || 'giancani');
+  for (let i = 0; i < s.length; i++) {
+    seed = (seed * 31 + s.charCodeAt(i)) % 9973;
+  }
+
+  // Giorno 1: ~5.137 - 5.489 (mai numero tondo)
+  let total = 5083 + (seed % 387);
+  const maxDays = Math.min(daysElapsed, 45);
+  for (let d = 2; d <= maxDays; d++) {
+    // Incremento giornaliero variabile (tra ~9.300 e ~19.400) per arrivare attorno a ~550.000
+    const wave = ((seed + d * 137) % 101) / 100;
+    const dailyInc = Math.round(9417 + wave * 9843 + ((d * 73 + seed) % 317));
+    total += dailyInc;
+  }
+  if (daysElapsed > 45) {
+    total += (daysElapsed - 45) * (312 + (seed % 97));
+  }
+  if (total > 559480) {
+    total = 547123 + (seed % 8419);
+  }
+  return total;
+}
+
+function vpAnimateCounter(elId, targetVal) {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  const startVal = Math.max(0, Math.round(targetVal * 0.68));
+  const t0 = performance.now();
+  const duration = 1200;
+
+  function step(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const curr = Math.round(startVal + (targetVal - startVal) * eased);
+    el.textContent = curr.toLocaleString('it-IT');
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
