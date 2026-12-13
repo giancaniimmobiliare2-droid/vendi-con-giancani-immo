@@ -111,17 +111,20 @@ def main():
     run_id = None
     for _ in range(18):
         time.sleep(5)
-        runs = requests.get(
-            f"https://api.github.com/repos/{FULL_REPO}/actions/runs?per_page=5",
-            headers=headers(),
-            timeout=20,
-        ).json().get("workflow_runs", [])
-        for r in runs:
-            if r["id"] not in before_ids:
-                run_id = r["id"]
+        try:
+            runs = requests.get(
+                f"https://api.github.com/repos/{FULL_REPO}/actions/runs?per_page=5",
+                headers=headers(),
+                timeout=20,
+            ).json().get("workflow_runs", [])
+            for r in runs:
+                if r["id"] not in before_ids:
+                    run_id = r["id"]
+                    break
+            if run_id:
                 break
-        if run_id:
-            break
+        except Exception:
+            pass
 
     if not run_id:
         raise RuntimeError("Workflow run immobiliare-giancani-app non trovato.")
@@ -131,10 +134,13 @@ def main():
     conclusion = None
     info = {}
     for _ in range(40):
-        info = requests.get(run_url, headers=headers(), timeout=20).json()
-        if info.get("status") == "completed":
-            conclusion = info.get("conclusion")
-            break
+        try:
+            info = requests.get(run_url, headers=headers(), timeout=20).json()
+            if info.get("status") == "completed":
+                conclusion = info.get("conclusion")
+                break
+        except Exception:
+            pass
         time.sleep(15)
 
     if conclusion != "success":

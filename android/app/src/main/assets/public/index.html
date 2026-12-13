@@ -81,11 +81,14 @@
 
         <div class="card-kpi">
           <div class="preview-header">
-            <h3>🖼️ Foto &amp; Video del Tuo Immobile</h3>
+            <h3>🖼️ Foto &amp; Video del Tuo Immobile <span id="vpMediaCountBadge" class="progress-pill">0</span></h3>
             <label class="btn-sm" style="cursor:pointer;">
               📎 Allega Foto/Video
               <input type="file" id="vpUploadInput" accept="image/*,video/*" style="display:none;" onchange="vpUploadMedia(this)">
             </label>
+          </div>
+          <div id="vpFolderBar" style="display:none; margin-bottom:8px;">
+            <a id="vpBtnOpenFolder" href="#" target="_blank" rel="noopener" class="btn-outline" style="width:100%; font-size:13px; padding:9px 12px;">📂 Apri la Tua Cartella Immagini su Drive</a>
           </div>
           <p class="muted">Tocca una foto per generare la grafica 9:16 e pubblicarla nelle Storie di Facebook, Instagram e Threads.</p>
           <div id="vpMediaGrid" class="vp-media-grid"></div>

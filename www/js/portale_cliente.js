@@ -112,6 +112,20 @@ function vpApplySessionUI(data, creds) {
       `<div style="margin-top:6px;"><strong>📝 Descrizione (Colonna F):</strong><br>${vpEscape(imm.descrizioneF || 'Immobile selezionato — Immobiliare Giancani')}</div>`;
   }
 
+  const folderBar = document.getElementById('vpFolderBar');
+  const folderBtn = document.getElementById('vpBtnOpenFolder');
+  const mediaBadge = document.getElementById('vpMediaCountBadge');
+  const mediaLen = (data.mediaList || []).length;
+  if (mediaBadge) mediaBadge.textContent = `${mediaLen} file`;
+  if (folderBar && folderBtn) {
+    if (imm.folderUrl) {
+      folderBtn.href = imm.folderUrl;
+      folderBar.style.display = 'block';
+    } else {
+      folderBar.style.display = 'none';
+    }
+  }
+
   vpPopulateStylesSelect();
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
@@ -166,8 +180,10 @@ function vpLogout() {
 
 function vpRenderMediaGrid() {
   const grid = document.getElementById('vpMediaGrid');
+  const mediaBadge = document.getElementById('vpMediaCountBadge');
   if (!grid || !vpSession) return;
   const list = vpSession.data.mediaList || [];
+  if (mediaBadge) mediaBadge.textContent = `${list.length} file`;
   if (!list.length) {
     grid.innerHTML = '<p class="muted" style="grid-column:1/-1;">Nessuna foto o video ancora presente. Usa "Allega Foto/Video" qui sopra per caricare il primo file!</p>';
     vpDrawStoryCanvas(null);
@@ -450,6 +466,20 @@ async function vpPubblicaStoria() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const folderBar = document.getElementById('vpFolderBar');
+  const folderBtn = document.getElementById('vpBtnOpenFolder');
+  const mediaBadge = document.getElementById('vpMediaCountBadge');
+  const mediaLen = (data.mediaList || []).length;
+  if (mediaBadge) mediaBadge.textContent = `${mediaLen} file`;
+  if (folderBar && folderBtn) {
+    if (imm.folderUrl) {
+      folderBtn.href = imm.folderUrl;
+      folderBar.style.display = 'block';
+    } else {
+      folderBar.style.display = 'none';
+    }
+  }
+
   vpPopulateStylesSelect();
   try {
     const saved = JSON.parse(localStorage.getItem(VP_SESSION_KEY) || 'null');
