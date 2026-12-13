@@ -124,8 +124,11 @@
               <button type="button" class="btn-outline btn-xs" onclick="vpStepStyle(1)" title="Stile successivo">Avanti ➡️</button>
             </div>
 
-            <div class="vp-canvas-wrap">
-              <canvas id="vpStoryCanvas" width="1080" height="1920"></canvas>
+            <div class="vp-canvas-sticky-dock">
+              <div class="vp-canvas-wrap">
+                <canvas id="vpStoryCanvas" width="1080" height="1920"></canvas>
+              </div>
+              <div id="vpEditorDoctorToast" class="vp-doctor-cheer" style="display:none;"></div>
             </div>
 
             <div class="vp-editor-panel">
@@ -181,6 +184,7 @@
               </div>
             </div>
 
+            <button type="button" class="btn-primary" onclick="vpFinishEditingEffect()">✨ Fine Modifiche &amp; Guarda Risultato</button>
             <button type="button" id="btnVpPubblica" class="btn-wa" onclick="vpPubblicaStoria()">📲 Pubblica nelle Storie (FB • IG • Threads)</button>
             <div id="vpPublishResult" style="display:none;"></div>
           </div>
@@ -205,6 +209,7 @@
           <div class="vp-celeb-inner">
             <img src="./assets/logo_giancani.png" alt="Logo Immobiliare Giancani" class="vp-celeb-logo">
             <div id="vpDoctorSlot" class="vp-doctor-slot"></div>
+            <div class="vp-doctor-bubble">👨‍⚕️ «È bellissimo!» 😍✨</div>
             <h2 class="vp-celeb-title">🎉 È ANDATO TUTTO BENISSIMO!</h2>
             <p class="vp-celeb-sub">La tua storia immobiliare è ora visibile sui nostri canali social ufficiali.</p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0;">
@@ -231,15 +236,16 @@
           </div>
 
           <div style="margin-top:14px;">
-            <strong style="font-size:13.5px; color:#0f172a; display:block; margin-bottom:8px;">🌍 Portali Nazionali e Internazionali (<span id="vpPortaliCount">52</span> Portali):</strong>
+            <strong style="font-size:13.5px; color:#0f172a; display:block; margin-bottom:8px;">🌍 Portali Verificati Immobiliare Giancani (<span id="vpPortaliCount">8</span> Link Diretti):</strong>
             <div id="vpPortaliGrid" class="vp-portali-grid"></div>
           </div>
 
-          <div class="vp-counter-box">
-            <div class="vp-counter-label">🚀 Copertura &amp; Visualizzazioni Stimate (Rete Portali + Social)</div>
+          <div id="vpCounterBox" class="vp-counter-box" role="button" tabindex="0" onclick="vpToggleViewsInfo()">
+            <div class="vp-counter-label">🚀 Visualizzazioni Raggiunte (Rete Portali &amp; Social)</div>
             <div id="vpViewsCounter" class="vp-counter-num">21.487</div>
-            <div id="vpViewsSub" class="vp-counter-sub">Crescita progressiva 365 giorni (da 15.000-30.000 fino a ~1.254.876 + ~254 per post) — Immobiliare Giancani</div>
+            <div id="vpViewsSub" class="vp-counter-sub">👆 Tocca qui per vedere le schede live o prendere informazioni — Immobiliare Giancani</div>
           </div>
+          <div id="vpCounterInfoPanel" class="vp-counter-info" style="display:none;"></div>
         </div>
       </div>
     </section>

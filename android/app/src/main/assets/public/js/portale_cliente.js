@@ -6,6 +6,11 @@ let vpSelectedPhoto = null;
 let vpSelectedDataUrl = '';
 let vpCooldownInterval = null;
 let vpNextAllowedMs = 0;
+let vpCachedLogoImg = null;
+let vpCachedPhotoSrc = '';
+let vpCachedPhotoImg = null;
+let vpDoctorCheerTimer = null;
+let vpHasUserEdited = false;
 
 const vpEditorState = {
   photoZoom: 1,
@@ -121,7 +126,31 @@ function vpSyncEditorToInputs() {
   if (btnLayer) btnLayer.textContent = vpEditorState.cardInFront ? '🔼 Livello: Avanti' : '🔽 Livello: Indietro';
 }
 
+function vpShowDoctorCheer() {
+  const box = document.getElementById('vpEditorDoctorToast');
+  if (!box) return;
+  const docSvg = typeof vpGetHappyDoctorSvg === 'function' ? vpGetHappyDoctorSvg() : '<span>👨‍⚕️</span>';
+  box.innerHTML = `${docSvg}<span>«È bellissimo!» 😍</span>`;
+  box.style.display = 'flex';
+}
+
+function vpScheduleDoctorCheer() {
+  if (!vpHasUserEdited) return;
+  if (vpDoctorCheerTimer) clearTimeout(vpDoctorCheerTimer);
+  vpDoctorCheerTimer = setTimeout(() => {
+    vpShowDoctorCheer();
+  }, 950);
+}
+
+function vpFinishEditingEffect() {
+  vpHasUserEdited = true;
+  vpRedrawSelectedStory();
+  vpShowDoctorCheer();
+  mostraToast('👨‍⚕️ Il Dottorino dice: «È bellissimo!»');
+}
+
 function vpSyncEditorFromInputs() {
+  vpHasUserEdited = true;
   const getVal = (id, fallback) => { const el = document.getElementById(id); return el ? el.value : fallback; };
   vpEditorState.photoZoom = Math.max(0.6, Math.min(2.5, Number(getVal('vpPhotoZoom', 100)) / 100));
   vpEditorState.textZoom = Math.max(0.7, Math.min(1.55, Number(getVal('vpTextZoom', 100)) / 100));
@@ -134,12 +163,15 @@ function vpSyncEditorFromInputs() {
   vpEditorState.cardOpacity = Math.max(0.15, Math.min(1, Number(getVal('vpCardOpacity', 86)) / 100));
   vpSyncEditorToInputs();
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
 }
 
 function vpPanPhoto(dx, dy) {
+  vpHasUserEdited = true;
   vpEditorState.photoX = Math.max(-520, Math.min(520, vpEditorState.photoX + dx));
   vpEditorState.photoY = Math.max(-520, Math.min(520, vpEditorState.photoY + dy));
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
 }
 
 function vpResetPhoto() {
@@ -147,7 +179,9 @@ function vpResetPhoto() {
   vpEditorState.photoY = 0;
   vpEditorState.photoZoom = 1;
   vpSyncEditorToInputs();
+  vpHasUserEdited = true;
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
 }
 
 function vpOnStyleChange() {
@@ -161,7 +195,9 @@ function vpOnStyleChange() {
     if (/^#[0-9a-fA-F]{6}$/.test(style.bgColor || '')) vpEditorState.cardColor = style.bgColor;
     vpSyncEditorToInputs();
   }
+  vpHasUserEdited = true;
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
 }
 
 function vpStepStyle(delta) {
@@ -174,19 +210,23 @@ function vpStepStyle(delta) {
 
 function vpApplyPalette(idx) {
   if (typeof VP_PALETTES === 'undefined' || !VP_PALETTES[idx]) return;
+  vpHasUserEdited = true;
   const p = VP_PALETTES[idx];
   vpEditorState.cardColor = p.cardBg;
   vpEditorState.textColor = p.textColor;
   vpEditorState.accentColor = p.accentColor;
   vpSyncEditorToInputs();
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
   mostraToast(`Palette "${p.nome}" applicata`);
 }
 
 function vpToggleLayerOrder() {
+  vpHasUserEdited = true;
   vpEditorState.cardInFront = !vpEditorState.cardInFront;
   vpSyncEditorToInputs();
   vpRedrawSelectedStory();
+  vpScheduleDoctorCheer();
 }
 
 function vpGetSelectedMusic() {
@@ -305,15 +345,51 @@ function vpStartTimer(cooldown) {
   }
 }
 
+function vpToggleViewsInfo() {
+  const panel = document.getElementById('vpCounterInfoPanel');
+  if (!panel) return;
+  if (panel.style.display === 'block') {
+    panel.style.display = 'none';
+    return;
+  }
+  const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+  const msgWa = encodeURIComponent(`Salve Immobiliare Giancani, vorrei vedere o avere informazioni sulle pubblicazioni e visualizzazioni del mio immobile ${imm.indirizzo || ''} (Rif: ${imm.id || ''}).`);
+  const portaliHtml = (typeof VP_PORTALI_UFFICIALI !== 'undefined' && Array.isArray(VP_PORTALI_UFFICIALI))
+    ? VP_PORTALI_UFFICIALI.map((p) => (
+      `<a class="btn-outline" style="padding:7px 10px; font-size:12px;" href="${vpEscape(p.url)}" target="_blank" rel="noopener">🌐 ${vpEscape(p.nome)}</a>`
+    )).join('')
+    : '';
+  panel.innerHTML =
+    `<strong style="display:block; margin-bottom:6px; color:#0f172a;">📲 Vedi le Schede Live o Chiedi Informazioni:</strong>` +
+    `<div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">${portaliHtml}</div>` +
+    `<div style="display:flex; flex-wrap:wrap; gap:8px;">` +
+    `<a class="btn-wa" style="padding:9px 12px; font-size:12.5px;" href="https://wa.me/393201667156?text=${msgWa}" target="_blank" rel="noopener">💬 Prendi Informazioni su WhatsApp</a>` +
+    `<a class="btn-outline" style="padding:9px 12px; font-size:12.5px;" href="tel:+393201667156">📞 Chiama 320 166 7156</a>` +
+    `</div>`;
+  panel.style.display = 'block';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
 function vpRenderPortaliAndCounter(imm) {
   const grid = document.getElementById('vpPortaliGrid');
   const cntEl = document.getElementById('vpPortaliCount');
   if (grid && typeof VP_PORTALI_UFFICIALI !== 'undefined' && Array.isArray(VP_PORTALI_UFFICIALI)) {
     if (cntEl) cntEl.textContent = String(VP_PORTALI_UFFICIALI.length);
-    grid.innerHTML = VP_PORTALI_UFFICIALI.map((p) => (
-      `<a class="vp-portal-pill" href="${vpEscape(p.url)}" target="_blank" rel="noopener">` +
-      `<strong>🌐 ${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)}</span></a>`
-    )).join('');
+    grid.innerHTML = VP_PORTALI_UFFICIALI.map((p) => {
+      let extraLinks = '';
+      if (p.profiloUrl) {
+        extraLinks += `<a style="font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px;" href="${vpEscape(p.profiloUrl)}" target="_blank" rel="noopener">👤 Profilo agenzia</a>`;
+      }
+      if (p.enUrl) {
+        extraLinks += `<a style="font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px;" href="${vpEscape(p.enUrl)}" target="_blank" rel="noopener">🇬🇧 Versione Inglese</a>`;
+      }
+      return (
+        `<div class="vp-portal-pill">` +
+        `<a href="${vpEscape(p.url)}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit; display:block;">` +
+        `<strong>🌐 ${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)} • ${vpEscape(p.tipo || 'Scheda Live')}</span>` +
+        `</a>${extraLinks}</div>`
+      );
+    }).join('');
   }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
@@ -323,10 +399,7 @@ function vpRenderPortaliAndCounter(imm) {
     vpAnimateCounter('vpViewsCounter', val);
     const subEl = document.getElementById('vpViewsSub');
     if (subEl) {
-      const startDate = (imm && imm.firstPubIso) ? new Date(imm.firstPubIso) : new Date();
-      const days = Math.max(1, Math.min(365, Math.floor((Date.now() - startDate.getTime()) / 86400000) + 1));
-      const postNote = pCount > 0 ? ` • +${pCount} tuoi post (+${pBonus.toLocaleString('it-IT')} views)` : '';
-      subEl.textContent = `Giorno ${days}/365 • Stima annua fino a ~1.254.876${postNote} — Immobiliare Giancani`;
+      subEl.textContent = '👆 Tocca qui per vedere le schede live o prendere informazioni — Immobiliare Giancani';
     }
   }
 }
@@ -742,17 +815,34 @@ function vpDrawStoryCanvas(imgSrc) {
     }
   }
 
+  const loadPhotoThenPaint = (logoImg) => {
+    if (!imgSrc) {
+      paintFrame(null, logoImg);
+      return;
+    }
+    if (vpCachedPhotoImg && vpCachedPhotoSrc === imgSrc && vpCachedPhotoImg.complete) {
+      paintFrame(vpCachedPhotoImg, logoImg);
+      return;
+    }
+    const pImg = new Image();
+    pImg.crossOrigin = 'anonymous';
+    pImg.onload = () => {
+      vpCachedPhotoSrc = imgSrc;
+      vpCachedPhotoImg = pImg;
+      paintFrame(pImg, logoImg);
+    };
+    pImg.onerror = () => paintFrame(null, logoImg);
+    pImg.src = imgSrc;
+  };
+
+  if (vpCachedLogoImg && vpCachedLogoImg.complete) {
+    loadPhotoThenPaint(vpCachedLogoImg);
+    return;
+  }
   const logoImg = new Image();
   logoImg.onload = () => {
-    if (imgSrc) {
-      const pImg = new Image();
-      pImg.crossOrigin = 'anonymous';
-      pImg.onload = () => paintFrame(pImg, logoImg);
-      pImg.onerror = () => paintFrame(null, logoImg);
-      pImg.src = imgSrc;
-    } else {
-      paintFrame(null, logoImg);
-    }
+    vpCachedLogoImg = logoImg;
+    loadPhotoThenPaint(logoImg);
   };
   logoImg.src = './assets/logo_giancani.png';
 }
