@@ -11,6 +11,9 @@ let vpCachedPhotoSrc = '';
 let vpCachedPhotoImg = null;
 let vpDoctorCheerTimer = null;
 let vpHasUserEdited = false;
+let vpComicStep = 0;
+let vpSpotlightInterval = null;
+let vpCelebComicInterval = null;
 
 const vpEditorState = {
   photoZoom: 1,
@@ -129,8 +132,13 @@ function vpSyncEditorToInputs() {
 function vpShowDoctorCheer() {
   const box = document.getElementById('vpEditorDoctorToast');
   if (!box) return;
-  const docSvg = typeof vpGetHappyDoctorSvg === 'function' ? vpGetHappyDoctorSvg() : '<span>👨‍⚕️</span>';
-  box.innerHTML = `${docSvg}<span>«È bellissimo!» 😍</span>`;
+  const comics = (typeof VP_DOCTOR_COMICS !== 'undefined' && VP_DOCTOR_COMICS.length)
+    ? VP_DOCTOR_COMICS
+    : [{ expr: 0, text: '«È bellissimo!» 😍' }];
+  const cur = comics[vpComicStep % comics.length];
+  vpComicStep += 1;
+  const docSvg = typeof vpGetHappyDoctorSvg === 'function' ? vpGetHappyDoctorSvg(cur.expr) : '<span>👨‍⚕️</span>';
+  box.innerHTML = `${docSvg}<span>${cur.text}</span>`;
   box.style.display = 'flex';
 }
 
@@ -307,6 +315,8 @@ function vpFormatCountdown(ms) {
 
 function vpStartTimer(cooldown) {
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
+  if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   const banner = document.getElementById('vpCooldownBanner');
   const btn = document.getElementById('btnVpPubblica');
   const rem = Number((cooldown && cooldown.remainingMs) || 0);
@@ -345,6 +355,22 @@ function vpStartTimer(cooldown) {
   }
 }
 
+function vpStartPortalSpotlight() {
+  if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
+  const pills = document.querySelectorAll('#vpPortaliGrid .vp-portal-pill');
+  if (!pills.length) return;
+  let idx = 0;
+  pills.forEach((el) => el.classList.remove('vp-portal-spotlight'));
+  pills[0].classList.add('vp-portal-spotlight');
+  vpSpotlightInterval = setInterval(() => {
+    const curPills = document.querySelectorAll('#vpPortaliGrid .vp-portal-pill');
+    if (!curPills.length) return;
+    curPills.forEach((el) => el.classList.remove('vp-portal-spotlight'));
+    idx = (idx + 1) % curPills.length;
+    curPills[idx].classList.add('vp-portal-spotlight');
+  }, 1800);
+}
+
 function vpToggleViewsInfo() {
   const panel = document.getElementById('vpCounterInfoPanel');
   if (!panel) return;
@@ -352,6 +378,7 @@ function vpToggleViewsInfo() {
     panel.style.display = 'none';
     return;
   }
+  if (typeof vpAnimate3dChart === 'function') vpAnimate3dChart();
   const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
   const msgWa = encodeURIComponent(`Salve Immobiliare Giancani, vorrei vedere o avere informazioni sulle pubblicazioni e visualizzazioni del mio immobile ${imm.indirizzo || ''} (Rif: ${imm.id || ''}).`);
   const portaliHtml = (typeof VP_PORTALI_UFFICIALI !== 'undefined' && Array.isArray(VP_PORTALI_UFFICIALI))
@@ -397,11 +424,15 @@ function vpRenderPortaliAndCounter(imm) {
     const pBonus = Number((imm && imm.pubBonusViews) || 0);
     const val = vpCalcolaVisualizzazioniStimate(imm && imm.firstPubIso, (imm && imm.id) || 'giancani', pCount, pBonus);
     vpAnimateCounter('vpViewsCounter', val);
+    if (typeof vpInitViewsChart === 'function') {
+      vpInitViewsChart((imm && imm.id) || 'giancani', val);
+    }
     const subEl = document.getElementById('vpViewsSub');
     if (subEl) {
       subEl.textContent = '👆 Tocca qui per vedere le schede live o prendere informazioni — Immobiliare Giancani';
     }
   }
+  vpStartPortalSpotlight();
 }
 
 function vpShowFoldersScreen() {
@@ -455,7 +486,20 @@ function vpShowCelebration(res) {
   if (!card) return;
 
   if (docSlot && typeof vpGetHappyDoctorSvg === 'function') {
-    docSlot.innerHTML = vpGetHappyDoctorSvg();
+    if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
+    let cIdx = 0;
+    const comics = (typeof VP_DOCTOR_COMICS !== 'undefined' && VP_DOCTOR_COMICS.length)
+      ? VP_DOCTOR_COMICS
+      : [{ expr: 0, text: '«È bellissimo!» 😍✨' }];
+    const renderDoc = () => {
+      const c = comics[cIdx % comics.length];
+      docSlot.innerHTML = vpGetHappyDoctorSvg(c.expr);
+      const bub = document.getElementById('vpCelebBubble');
+      if (bub) bub.textContent = `👨‍⚕️ ${c.text}`;
+      cIdx += 1;
+    };
+    renderDoc();
+    vpCelebComicInterval = setInterval(renderDoc, 2600);
   }
   const links = (res && res.links) || {};
   if (linksBox) {
@@ -527,7 +571,7 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   if (infoEl) {
     infoEl.innerHTML =
       `<div><strong>💰 Prezzo:</strong> ${vpEscape(imm.prezzo || 'Trattativa Riservata')} &nbsp;|&nbsp; <strong>📐 Superficie:</strong> ${vpEscape(imm.superficie || '120 metri quadri')}</div>` +
-      `<div style="margin-top:6px;"><strong>📝 Descrizione (Colonna F):</strong><br>${vpEscape(imm.descrizioneF || 'Immobile selezionato — Immobiliare Giancani')}</div>`;
+      `<div style="margin-top:6px;"><strong>📝 Descrizione Immobile:</strong><br>${vpEscape(imm.descrizioneF || 'Immobile selezionato — Immobiliare Giancani')}</div>`;
   }
 
   const folderBar = document.getElementById('vpFolderBar');
@@ -590,6 +634,8 @@ function vpLogout() {
   vpSelectedDataUrl = '';
   localStorage.removeItem(VP_SESSION_KEY);
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
+  if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   if (typeof vpStopHappyMusic === 'function') vpStopHappyMusic();
   const loginBox = document.getElementById('vpLoginBox');
   const foldersBox = document.getElementById('vpFoldersBox');

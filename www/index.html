@@ -209,7 +209,7 @@
           <div class="vp-celeb-inner">
             <img src="./assets/logo_giancani.png" alt="Logo Immobiliare Giancani" class="vp-celeb-logo">
             <div id="vpDoctorSlot" class="vp-doctor-slot"></div>
-            <div class="vp-doctor-bubble">👨‍⚕️ «È bellissimo!» 😍✨</div>
+            <div id="vpCelebBubble" class="vp-doctor-bubble">👨‍⚕️ «È bellissimo!» 😍✨</div>
             <h2 class="vp-celeb-title">🎉 È ANDATO TUTTO BENISSIMO!</h2>
             <p class="vp-celeb-sub">La tua storia immobiliare è ora visibile sui nostri canali social ufficiali.</p>
             <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin:8px 0;">
@@ -244,6 +244,15 @@
             <div class="vp-counter-label">🚀 Visualizzazioni Raggiunte (Rete Portali &amp; Social)</div>
             <div id="vpViewsCounter" class="vp-counter-num">21.487</div>
             <div id="vpViewsSub" class="vp-counter-sub">👆 Tocca qui per vedere le schede live o prendere informazioni — Immobiliare Giancani</div>
+            <div class="vp-chart-box" onclick="event.stopPropagation()">
+              <div class="vp-chart-tabs">
+                <button type="button" class="vp-chart-tab active" data-mode="bar" onclick="vpSetChartStyle('bar', this)">📊 Istogramma</button>
+                <button type="button" class="vp-chart-tab" data-mode="line" onclick="vpSetChartStyle('line', this)">📈 Linea 3D</button>
+                <button type="button" class="vp-chart-tab" data-mode="candle" onclick="vpSetChartStyle('candle', this)">🕯️ Candela 3D</button>
+                <button type="button" class="vp-chart-tab" data-mode="pie" onclick="vpSetChartStyle('pie', this)">🥧 Torta 3D</button>
+              </div>
+              <canvas id="vpViewsChartCanvas" width="540" height="230" onclick="vpAnimate3dChart()"></canvas>
+            </div>
           </div>
           <div id="vpCounterInfoPanel" class="vp-counter-info" style="display:none;"></div>
         </div>
@@ -334,6 +343,7 @@
 
   <div id="toastMsg" class="toast"></div>
   <script src="./js/portali_links.js"></script>
+  <script src="./js/charts_3d.js"></script>
   <script src="./js/celebration.js"></script>
   <script src="./js/story_styles.js"></script>
   <script src="./js/editor_presets.js"></script>

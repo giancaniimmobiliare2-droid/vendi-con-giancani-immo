@@ -175,31 +175,64 @@ function vpStartFireworks(canvasId) {
   vpCelebAnimId = requestAnimationFrame(tick);
 }
 
-function vpGetHappyDoctorSvg() {
-  return (
-    '<svg viewBox="0 0 140 140" width="110" height="110" aria-label="Dottore Felice">' +
-    '<circle cx="70" cy="70" r="66" fill="#fef9c3" stroke="#cfa853" stroke-width="4"/>' +
-    // Camice bianco & cravatta
-    '<path d="M26 132 C28 102 45 94 70 94 C95 94 112 102 114 132 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>' +
-    '<polygon points="70,96 63,115 70,128 77,115" fill="#dc2626"/>' +
-    // Stetoscopio
-    '<path d="M48 96 C46 116 58 124 70 124 C82 124 94 116 92 96" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' +
-    '<circle cx="92" cy="116" r="6" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>' +
-    // Testa e capelli
-    '<circle cx="70" cy="58" r="28" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
-    '<path d="M43 52 C44 30 96 30 97 52 C88 40 52 40 43 52 Z" fill="#334155"/>' +
-    // Occhiali e occhi felici
+const VP_DOCTOR_COMICS = [
+  { expr: 0, text: '«È bellissimo!» 😍' },
+  { expr: 2, text: '«Sembra una copertina di lusso!» ✨' },
+  { expr: 1, text: '«Occhiolino d’approvazione: TOP!» 😉🔥' },
+  { expr: 3, text: '«I clienti resteranno a bocca aperta!» 🤩' },
+  { expr: 0, text: '«Inquadratura perfetta, complimenti!» 👌' },
+  { expr: 2, text: '«Pronto per Facebook, IG e Threads!» 🚀' }
+];
+
+function vpGetHappyDoctorSvg(exprIdx) {
+  const expr = Math.abs(Number(exprIdx) || 0) % 4;
+  let eyesMarkup =
     '<circle cx="59" cy="56" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>' +
     '<circle cx="81" cy="56" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>' +
     '<line x1="67" y1="56" x2="73" y2="56" stroke="#0f172a" stroke-width="2.2"/>' +
-    '<circle cx="59" cy="56" r="2.6" fill="#0f172a"/>' +
-    '<circle cx="81" cy="56" r="2.6" fill="#0f172a"/>' +
-    // Guance e grande sorriso entusiasta
-    '<circle cx="50" cy="65" r="4" fill="#fca5a5" opacity="0.7"/>' +
-    '<circle cx="90" cy="65" r="4" fill="#fca5a5" opacity="0.7"/>' +
-    '<path d="M56 68 Q70 81 84 68" fill="#ffffff" stroke="#b91c1c" stroke-width="2.6" stroke-linecap="round"/>' +
-    // Pollice alzato
-    '<g transform="translate(99,84)">' +
+    '<circle cx="59" cy="56" r="2.7" fill="#0f172a"/>' +
+    '<circle cx="81" cy="56" r="2.7" fill="#0f172a"/>';
+  if (expr === 1) {
+    // Occhiolino complice
+    eyesMarkup =
+      '<circle cx="59" cy="56" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>' +
+      '<line x1="67" y1="56" x2="73" y2="56" stroke="#0f172a" stroke-width="2.2"/>' +
+      '<circle cx="59" cy="56" r="2.7" fill="#0f172a"/>' +
+      '<path d="M74 56 Q81 51 88 56" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>';
+  } else if (expr === 2) {
+    // Occhi a stella entusiasti
+    eyesMarkup =
+      '<text x="51" y="61" font-size="15">⭐</text>' +
+      '<text x="73" y="61" font-size="15">⭐</text>';
+  } else if (expr === 3) {
+    // Occhi a cuoricino / sorridenti ad arco
+    eyesMarkup =
+      '<path d="M52 57 Q59 49 66 57" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M74 57 Q81 49 88 57" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round"/>';
+  }
+
+  const mouth = expr === 2
+    ? '<ellipse cx="70" cy="73" rx="8" ry="6" fill="#b91c1c" stroke="#7f1d1d" stroke-width="1.5"/>'
+    : '<path d="M55 68 Q70 83 85 68" fill="#ffffff" stroke="#b91c1c" stroke-width="2.8" stroke-linecap="round"/>';
+
+  return (
+    '<svg class="vp-doc-svg" viewBox="0 0 140 140" width="110" height="110" aria-label="Dottore Felice">' +
+    '<circle cx="70" cy="70" r="66" fill="#fef9c3" stroke="#cfa853" stroke-width="4"/>' +
+    '<text class="vp-doc-sparkle" x="14" y="34" font-size="16">✨</text>' +
+    '<text class="vp-doc-sparkle" x="110" y="34" font-size="16">💥</text>' +
+    '<path d="M26 132 C28 102 45 94 70 94 C95 94 112 102 114 132 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>' +
+    '<polygon points="70,96 63,115 70,128 77,115" fill="#dc2626"/>' +
+    '<path d="M48 96 C46 116 58 124 70 124 C82 124 94 116 92 96" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>' +
+    '<circle cx="92" cy="116" r="6" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>' +
+    '<g class="vp-doc-head">' +
+    '<circle cx="70" cy="58" r="28" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
+    '<path d="M43 52 C44 30 96 30 97 52 C88 40 52 40 43 52 Z" fill="#334155"/>' +
+    eyesMarkup +
+    '<circle cx="50" cy="65" r="4" fill="#fca5a5" opacity="0.75"/>' +
+    '<circle cx="90" cy="65" r="4" fill="#fca5a5" opacity="0.75"/>' +
+    mouth +
+    '</g>' +
+    '<g class="vp-doc-hand" transform="translate(99,84)">' +
     '<rect x="0" y="10" width="16" height="16" rx="4" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
     '<path d="M4 10 L4 2 C4 -2 10 -2 10 3 L10 10" fill="#fde68a" stroke="#d97706" stroke-width="1.5"/>' +
     '</g>' +
