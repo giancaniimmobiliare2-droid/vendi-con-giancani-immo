@@ -7,6 +7,33 @@ let vpSelectedDataUrl = '';
 let vpCooldownInterval = null;
 let vpNextAllowedMs = 0;
 
+const vpEditorState = {
+  photoZoom: 1,
+  photoX: 0,
+  photoY: 0,
+  textZoom: 1,
+  fontFamily: 'Montserrat',
+  textColor: '#ffffff',
+  cardColor: '#0f172a',
+  accentColor: '#f59e0b',
+  cardOpacity: 0.86,
+  cardY: 1220,
+  cardScale: 1,
+  cardInFront: true,
+  musicId: 1
+};
+
+function vpHexToRgba(hex, alpha) {
+  const clean = String(hex || '#0f172a').replace('#', '').trim();
+  if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${Math.max(0.05, Math.min(1, Number(alpha) || 0.86)).toFixed(2)})`;
+  }
+  return hex;
+}
+
 function vpEscape(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -27,14 +54,207 @@ async function vpPostApi(payload) {
 
 function vpPopulateStylesSelect() {
   const sel = document.getElementById('vpStileSelect');
-  if (!sel || typeof VP_STORY_STYLES === 'undefined') return;
-  sel.innerHTML = '';
-  VP_STORY_STYLES.forEach((st) => {
-    const opt = document.createElement('option');
-    opt.value = st.id;
-    opt.textContent = st.nome;
-    sel.appendChild(opt);
+  if (sel && typeof VP_STORY_STYLES !== 'undefined') {
+    sel.innerHTML = '';
+    VP_STORY_STYLES.forEach((st) => {
+      const opt = document.createElement('option');
+      opt.value = st.id;
+      opt.textContent = st.nome;
+      sel.appendChild(opt);
+    });
+  }
+
+  const fontSel = document.getElementById('vpFontSelect');
+  if (fontSel && typeof VP_FONTS !== 'undefined' && Array.isArray(VP_FONTS)) {
+    fontSel.innerHTML = '';
+    VP_FONTS.forEach((f) => {
+      const opt = document.createElement('option');
+      opt.value = f.family;
+      opt.textContent = `Aa • ${f.nome}`;
+      fontSel.appendChild(opt);
+    });
+    fontSel.value = vpEditorState.fontFamily;
+  }
+
+  const palRow = document.getElementById('vpPaletteChips');
+  if (palRow && typeof VP_PALETTES !== 'undefined' && Array.isArray(VP_PALETTES)) {
+    palRow.innerHTML = VP_PALETTES.map((p, idx) => (
+      `<button type="button" class="vp-palette-chip" onclick="vpApplyPalette(${idx})">` +
+      `<span class="vp-palette-dot" style="background:${p.cardBg};"></span>` +
+      `<span>${vpEscape(p.nome)}</span></button>`
+    )).join('');
+  }
+
+  const musSel = document.getElementById('vpMusicSelect');
+  if (musSel && typeof VP_MUSIC_TRACKS !== 'undefined' && Array.isArray(VP_MUSIC_TRACKS)) {
+    musSel.innerHTML = '';
+    VP_MUSIC_TRACKS.forEach((m) => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      opt.textContent = `🎵 ${m.nome}`;
+      musSel.appendChild(opt);
+    });
+    musSel.value = String(vpEditorState.musicId || 1);
+  }
+
+  vpSyncEditorToInputs();
+}
+
+function vpSyncEditorToInputs() {
+  const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const setTxt = (id, t) => { const el = document.getElementById(id); if (el) el.textContent = t; };
+  setVal('vpPhotoZoom', Math.round(vpEditorState.photoZoom * 100));
+  setVal('vpTextZoom', Math.round(vpEditorState.textZoom * 100));
+  setVal('vpFontSelect', vpEditorState.fontFamily);
+  setVal('vpFontColor', vpEditorState.textColor);
+  setVal('vpCardColor', vpEditorState.cardColor);
+  setVal('vpAccentColor', vpEditorState.accentColor);
+  setVal('vpCardY', vpEditorState.cardY);
+  setVal('vpCardScale', Math.round(vpEditorState.cardScale * 100));
+  setVal('vpCardOpacity', Math.round(vpEditorState.cardOpacity * 100));
+  setTxt('lblPhotoZoom', `${Math.round(vpEditorState.photoZoom * 100)}%`);
+  setTxt('lblTextZoom', `${Math.round(vpEditorState.textZoom * 100)}%`);
+  setTxt('lblCardY', `${Math.round(vpEditorState.cardY)}`);
+  setTxt('lblCardScale', `${Math.round(vpEditorState.cardScale * 100)}%`);
+  setTxt('lblCardOpacity', `${Math.round(vpEditorState.cardOpacity * 100)}%`);
+  const btnLayer = document.getElementById('vpBtnLayerOrder');
+  if (btnLayer) btnLayer.textContent = vpEditorState.cardInFront ? '🔼 Livello: Avanti' : '🔽 Livello: Indietro';
+}
+
+function vpSyncEditorFromInputs() {
+  const getVal = (id, fallback) => { const el = document.getElementById(id); return el ? el.value : fallback; };
+  vpEditorState.photoZoom = Math.max(0.6, Math.min(2.5, Number(getVal('vpPhotoZoom', 100)) / 100));
+  vpEditorState.textZoom = Math.max(0.7, Math.min(1.55, Number(getVal('vpTextZoom', 100)) / 100));
+  vpEditorState.fontFamily = getVal('vpFontSelect', 'Montserrat');
+  vpEditorState.textColor = getVal('vpFontColor', '#ffffff');
+  vpEditorState.cardColor = getVal('vpCardColor', '#0f172a');
+  vpEditorState.accentColor = getVal('vpAccentColor', '#f59e0b');
+  vpEditorState.cardY = Number(getVal('vpCardY', 1220));
+  vpEditorState.cardScale = Math.max(0.78, Math.min(1.12, Number(getVal('vpCardScale', 100)) / 100));
+  vpEditorState.cardOpacity = Math.max(0.15, Math.min(1, Number(getVal('vpCardOpacity', 86)) / 100));
+  vpSyncEditorToInputs();
+  vpRedrawSelectedStory();
+}
+
+function vpPanPhoto(dx, dy) {
+  vpEditorState.photoX = Math.max(-520, Math.min(520, vpEditorState.photoX + dx));
+  vpEditorState.photoY = Math.max(-520, Math.min(520, vpEditorState.photoY + dy));
+  vpRedrawSelectedStory();
+}
+
+function vpResetPhoto() {
+  vpEditorState.photoX = 0;
+  vpEditorState.photoY = 0;
+  vpEditorState.photoZoom = 1;
+  vpSyncEditorToInputs();
+  vpRedrawSelectedStory();
+}
+
+function vpOnStyleChange() {
+  const selId = document.getElementById('vpStileSelect')?.value;
+  const styles = (typeof VP_STORY_STYLES !== 'undefined' && Array.isArray(VP_STORY_STYLES)) ? VP_STORY_STYLES : [];
+  const style = styles.find((s) => String(s.id) === String(selId));
+  if (style) {
+    vpEditorState.cardY = style.layout === 'top_card' ? 230 : (style.layout === 'split' ? 1290 : 1220);
+    if (style.textColor) vpEditorState.textColor = style.textColor;
+    if (style.accentColor) vpEditorState.accentColor = style.accentColor;
+    if (/^#[0-9a-fA-F]{6}$/.test(style.bgColor || '')) vpEditorState.cardColor = style.bgColor;
+    vpSyncEditorToInputs();
+  }
+  vpRedrawSelectedStory();
+}
+
+function vpStepStyle(delta) {
+  const sel = document.getElementById('vpStileSelect');
+  if (!sel || !sel.options.length) return;
+  const len = sel.options.length;
+  sel.selectedIndex = (sel.selectedIndex + delta + len) % len;
+  vpOnStyleChange();
+}
+
+function vpApplyPalette(idx) {
+  if (typeof VP_PALETTES === 'undefined' || !VP_PALETTES[idx]) return;
+  const p = VP_PALETTES[idx];
+  vpEditorState.cardColor = p.cardBg;
+  vpEditorState.textColor = p.textColor;
+  vpEditorState.accentColor = p.accentColor;
+  vpSyncEditorToInputs();
+  vpRedrawSelectedStory();
+  mostraToast(`Palette "${p.nome}" applicata`);
+}
+
+function vpToggleLayerOrder() {
+  vpEditorState.cardInFront = !vpEditorState.cardInFront;
+  vpSyncEditorToInputs();
+  vpRedrawSelectedStory();
+}
+
+function vpGetSelectedMusic() {
+  const sel = document.getElementById('vpMusicSelect');
+  const tracks = (typeof VP_MUSIC_TRACKS !== 'undefined' && Array.isArray(VP_MUSIC_TRACKS)) ? VP_MUSIC_TRACKS : [];
+  const val = sel ? sel.value : vpEditorState.musicId;
+  return tracks.find((t) => String(t.id) === String(val)) || tracks[0] || null;
+}
+
+function vpOnMusicSelect() {
+  const track = vpGetSelectedMusic();
+  if (!track) return;
+  vpEditorState.musicId = track.id;
+  const audio = document.getElementById('vpEditorAudio');
+  const btn = document.getElementById('vpBtnPlayMusic');
+  if (audio && !audio.paused) {
+    audio.src = track.file;
+    audio.play().catch(() => {});
+    if (btn) btn.textContent = '⏹️ Ferma';
+  }
+}
+
+function vpToggleEditorMusic() {
+  const audio = document.getElementById('vpEditorAudio');
+  const btn = document.getElementById('vpBtnPlayMusic');
+  const track = vpGetSelectedMusic();
+  if (!audio || !track) return;
+  if (audio.paused) {
+    if (!audio.src || audio.src.indexOf(track.file.replace('./', '')) === -1) {
+      audio.src = track.file;
+    }
+    audio.loop = true;
+    audio.play().then(() => {
+      if (btn) btn.textContent = '⏹️ Ferma';
+      mostraToast(`Riproduzione: ${track.nome}`);
+    }).catch(() => mostraToast('Tocca di nuovo per avviare audio'));
+  } else {
+    audio.pause();
+    if (btn) btn.textContent = '▶️ Ascolta';
+  }
+}
+
+function vpAttachCanvasDrag() {
+  const canvas = document.getElementById('vpStoryCanvas');
+  if (!canvas || canvas.dataset.dragBound) return;
+  canvas.dataset.dragBound = '1';
+  let dragging = false;
+  let lastX = 0;
+  let lastY = 0;
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
   });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const scaleRatio = 1080 / Math.max(1, canvas.clientWidth);
+    const dx = (e.clientX - lastX) * scaleRatio;
+    const dy = (e.clientY - lastY) * scaleRatio;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    vpPanPhoto(dx, dy);
+  });
+  const endDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
 }
 
 function vpFormatCountdown(ms) {
@@ -97,13 +317,16 @@ function vpRenderPortaliAndCounter(imm) {
   }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
-    const val = vpCalcolaVisualizzazioniStimate(imm && imm.firstPubIso, (imm && imm.id) || 'giancani');
+    const pCount = Number((imm && imm.pubCount) || 0);
+    const pBonus = Number((imm && imm.pubBonusViews) || 0);
+    const val = vpCalcolaVisualizzazioniStimate(imm && imm.firstPubIso, (imm && imm.id) || 'giancani', pCount, pBonus);
     vpAnimateCounter('vpViewsCounter', val);
     const subEl = document.getElementById('vpViewsSub');
     if (subEl) {
       const startDate = (imm && imm.firstPubIso) ? new Date(imm.firstPubIso) : new Date();
-      const days = Math.max(1, Math.floor((Date.now() - startDate.getTime()) / 86400000) + 1);
-      subEl.textContent = `Giorno ${days} di campagna • Crescita variabile giornaliera (da ~5.000 fino a ~550.000) — Immobiliare Giancani`;
+      const days = Math.max(1, Math.min(365, Math.floor((Date.now() - startDate.getTime()) / 86400000) + 1));
+      const postNote = pCount > 0 ? ` • +${pCount} tuoi post (+${pBonus.toLocaleString('it-IT')} views)` : '';
+      subEl.textContent = `Giorno ${days}/365 • Stima annua fino a ~1.254.876${postNote} — Immobiliare Giancani`;
     }
   }
 }
@@ -139,6 +362,7 @@ async function vpSelectPropertyFolder(idImmobile) {
       action: 'venditore_login',
       username: vpSession.username,
       password: vpSession.password,
+      sessionToken: vpSession.sessionToken || '',
       idImmobile: idImmobile
     });
     if (res && res.ok) {
@@ -173,16 +397,34 @@ function vpShowCelebration(res) {
   card.style.display = 'block';
   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (typeof vpStartFireworks === 'function') vpStartFireworks('vpCelebCanvas');
-  if (typeof vpPlayHappyMusic === 'function') vpPlayHappyMusic();
+  const chosenTrack = vpGetSelectedMusic();
+  const edAudio = document.getElementById('vpEditorAudio');
+  if (chosenTrack && edAudio) {
+    edAudio.src = chosenTrack.file;
+    edAudio.loop = true;
+    edAudio.play().catch(() => {
+      if (typeof vpPlayHappyMusic === 'function') vpPlayHappyMusic();
+    });
+  } else if (typeof vpPlayHappyMusic === 'function') {
+    vpPlayHappyMusic();
+  }
 }
 
 function vpApplySessionUI(data, creds, forceOpenProperty) {
   vpSession = {
-    username: creds.username,
-    password: creds.password,
+    username: (creds && creds.username) || (data.cliente && data.cliente.username) || '',
+    password: (creds && creds.password) || '',
+    sessionToken: data.sessionToken || (vpSession && vpSession.sessionToken) || '',
     data: data
   };
-  localStorage.setItem(VP_SESSION_KEY, JSON.stringify({ username: creds.username, password: creds.password }));
+  if (vpSession.password) {
+    localStorage.setItem(VP_SESSION_KEY, JSON.stringify({ username: vpSession.username, password: vpSession.password }));
+  }
+
+  const secEmailEl = document.getElementById('vpSecEmail');
+  if (secEmailEl && data.cliente && data.cliente.email) {
+    secEmailEl.value = data.cliente.email;
+  }
 
   const loginBox = document.getElementById('vpLoginBox');
   const foldersBox = document.getElementById('vpFoldersBox');
@@ -339,6 +581,7 @@ async function vpSelectPhoto(idx) {
       action: 'venditore_media_base64',
       username: vpSession.username,
       password: vpSession.password,
+      sessionToken: vpSession.sessionToken || '',
       idImmobile: vpSession.data?.immobile?.id || '',
       fileId: item.fileId || '',
       url: item.url || ''
@@ -399,71 +642,104 @@ function vpDrawStoryCanvas(imgSrc) {
     ctx.fillStyle = style.bgColor || '#0f172a';
     ctx.fillRect(0, 0, W, H);
 
-    if (photoImg) {
+    function drawPhotoLayer() {
+      if (!photoImg) return;
       const boxY = style.layout === 'split' ? 220 : 0;
       const boxH = style.layout === 'split' ? 1050 : H;
-      const scale = Math.max(W / photoImg.width, boxH / photoImg.height);
+      const baseScale = Math.max(W / photoImg.width, boxH / photoImg.height);
+      const scale = baseScale * (vpEditorState.photoZoom || 1);
       const dw = photoImg.width * scale;
       const dh = photoImg.height * scale;
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, boxY, W, boxH);
       ctx.clip();
-      ctx.drawImage(photoImg, (W - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+      ctx.drawImage(
+        photoImg,
+        (W - dw) / 2 + (vpEditorState.photoX || 0),
+        boxY + (boxH - dh) / 2 + (vpEditorState.photoY || 0),
+        dw,
+        dh
+      );
       ctx.restore();
     }
 
-    // Header top bar + logo agenzia
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-    ctx.beginPath();
-    ctx.roundRect(50, 48, 430, 124, 24);
-    ctx.fill();
-    if (logoImg) {
-      const lw = 380;
-      const lh = (logoImg.height / logoImg.width) * lw;
-      ctx.drawImage(logoImg, 75, 48 + (124 - lh) / 2, lw, lh);
+    function drawHeaderLayer() {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
+      ctx.beginPath();
+      ctx.roundRect(50, 48, 430, 124, 24);
+      ctx.fill();
+      if (logoImg) {
+        const lw = 380;
+        const lh = (logoImg.height / logoImg.width) * lw;
+        ctx.drawImage(logoImg, 75, 48 + (124 - lh) / 2, lw, lh);
+      }
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.roundRect(690, 62, 340, 74, 37);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold 30px "${vpEditorState.fontFamily || 'Montserrat'}", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(style.badgeText || 'VENDITORI LIVE', 860, 110);
+      ctx.textAlign = 'left';
     }
 
-    // Badge rosso Venditori / Stato
-    ctx.fillStyle = '#dc2626';
-    ctx.beginPath();
-    ctx.roundRect(690, 62, 340, 74, 37);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 30px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(style.badgeText || 'VENDITORI LIVE', 860, 110);
-    ctx.textAlign = 'left';
+    function drawCardLayer() {
+      const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+      const cScale = vpEditorState.cardScale || 1;
+      const tZoom = vpEditorState.textZoom || 1;
+      const cardW = Math.round((W - 96) * cScale);
+      const cardX = Math.round((W - cardW) / 2);
+      const cardH = Math.round(590 * cScale);
+      const cardY = Math.max(180, Math.min(H - cardH - 30, Number(vpEditorState.cardY) || 1220));
+      const padX = Math.round(42 * cScale);
+      const fam = `"${vpEditorState.fontFamily || 'Montserrat'}", sans-serif`;
 
-    const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
-    const cardY = style.layout === 'top_card' ? 230 : (style.layout === 'split' ? 1290 : 1220);
-    const cardH = 590;
+      ctx.save();
+      ctx.fillStyle = vpHexToRgba(vpEditorState.cardColor || '#0f172a', vpEditorState.cardOpacity);
+      ctx.strokeStyle = vpEditorState.accentColor || '#f59e0b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, 32);
+      ctx.fill();
+      ctx.stroke();
 
-    ctx.fillStyle = style.cardBg || 'rgba(15, 23, 42, 0.86)';
-    ctx.strokeStyle = style.accentColor || '#cfa853';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.roundRect(48, cardY, W - 96, cardH, 32);
-    ctx.fill();
-    ctx.stroke();
+      ctx.beginPath();
+      ctx.roundRect(cardX + 12, cardY + 12, cardW - 24, cardH - 24, 24);
+      ctx.clip();
 
-    ctx.fillStyle = style.accentColor || '#cfa853';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.fillText((imm.indirizzo || 'Immobile Esclusivo').slice(0, 44), 90, cardY + 72);
+      ctx.fillStyle = vpEditorState.accentColor || '#f59e0b';
+      ctx.font = `bold ${Math.round(33 * tZoom)}px ${fam}`;
+      ctx.fillText((imm.indirizzo || 'Immobile Esclusivo').slice(0, 44), cardX + padX, cardY + Math.round(68 * cScale));
 
-    ctx.fillStyle = style.textColor || '#ffffff';
-    ctx.font = 'bold 46px sans-serif';
-    ctx.fillText(`${imm.prezzo || 'Trattativa Riservata'}  •  ${imm.superficie || '120 metri quadri'}`, 90, cardY + 138);
+      ctx.fillStyle = vpEditorState.textColor || '#ffffff';
+      ctx.font = `bold ${Math.round(44 * tZoom)}px ${fam}`;
+      ctx.fillText(`${imm.prezzo || 'Trattativa Riservata'}  •  ${imm.superficie || '120 metri quadri'}`, cardX + padX, cardY + Math.round(132 * cScale));
 
-    ctx.font = '32px sans-serif';
-    const descLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', W - 180, 6);
-    descLines.forEach((ln, idx) => {
-      ctx.fillText(ln, 90, cardY + 210 + idx * 46);
-    });
+      const descFontPx = Math.round(31 * tZoom);
+      ctx.font = `${descFontPx}px ${fam}`;
+      const descLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', cardW - padX * 2, 6);
+      descLines.forEach((ln, idx) => {
+        ctx.fillText(ln, cardX + padX, cardY + Math.round(198 * cScale) + idx * Math.round(descFontPx * 1.42));
+      });
 
-    ctx.fillStyle = style.accentColor || '#cfa853';
-    ctx.font = 'bold 34px sans-serif';
-    ctx.fillText('📲 320 166 7156  •  — Immobiliare Giancani', 90, cardY + cardH - 44);
+      ctx.fillStyle = vpEditorState.accentColor || '#f59e0b';
+      ctx.font = `bold ${Math.round(32 * tZoom)}px ${fam}`;
+      ctx.fillText('📲 320 166 7156  •  — Immobiliare Giancani', cardX + padX, cardY + cardH - Math.round(40 * cScale));
+      ctx.restore();
+    }
+
+    if (vpEditorState.cardInFront) {
+      drawPhotoLayer();
+      drawHeaderLayer();
+      drawCardLayer();
+    } else {
+      drawCardLayer();
+      drawPhotoLayer();
+      drawHeaderLayer();
+    }
   }
 
   const logoImg = new Image();
@@ -497,6 +773,7 @@ function vpUploadMedia(inputEl) {
         action: 'venditore_carica_media',
         username: vpSession.username,
         password: vpSession.password,
+        sessionToken: vpSession.sessionToken || '',
         idImmobile: vpSession.data?.immobile?.id || '',
         fileName: file.name,
         mimeType: file.type || 'image/jpeg',
@@ -533,6 +810,8 @@ async function vpPubblicaStoria() {
 
   const sel = document.getElementById('vpStileSelect');
   const stileNome = sel ? sel.options[sel.selectedIndex]?.textContent : 'Luxury Glass';
+  const musicTrack = vpGetSelectedMusic();
+  const musicNome = musicTrack ? musicTrack.nome : '';
 
   if (btn) btn.disabled = true;
   mostraToast('Pubblicazione su Facebook, Instagram e Threads...');
@@ -543,8 +822,10 @@ async function vpPubblicaStoria() {
       action: 'venditore_pubblica_storia',
       username: vpSession.username,
       password: vpSession.password,
+      sessionToken: vpSession.sessionToken || '',
       idImmobile: vpSession.data?.immobile?.id || '',
       stileGrafica: stileNome,
+      musica: musicNome,
       imageBase64: imgB64
     });
 
@@ -557,8 +838,10 @@ async function vpPubblicaStoria() {
     }
 
     vpStartTimer(res.cooldown);
-    if (res.firstPubIso && vpSession.data && vpSession.data.immobile) {
-      vpSession.data.immobile.firstPubIso = res.firstPubIso;
+    if (vpSession.data && vpSession.data.immobile) {
+      if (res.firstPubIso) vpSession.data.immobile.firstPubIso = res.firstPubIso;
+      if (typeof res.pubCount === 'number') vpSession.data.immobile.pubCount = res.pubCount;
+      if (typeof res.pubBonusViews === 'number') vpSession.data.immobile.pubBonusViews = res.pubBonusViews;
       vpRenderPortaliAndCounter(vpSession.data.immobile);
     }
     vpShowCelebration(res);
@@ -567,6 +850,8 @@ async function vpPubblicaStoria() {
       resBox.className = 'vp-pub-ok';
       resBox.innerHTML =
         `<strong>✅ Storia pubblicata con grafica ${vpEscape(res.stileGrafica)}!</strong><br>` +
+        (res.musica ? `🎵 Musica abbinata: ${vpEscape(res.musica)}<br>` : '') +
+        `📈 Profilo aggiornato: +~254 visualizzazioni stimate aggiunte!<br>` +
         `📘 Facebook: ${vpEscape(res.canali?.facebook || '')}<br>` +
         `📸 Instagram: ${vpEscape(res.canali?.instagram || '')}<br>` +
         `🧵 Threads: ${vpEscape(res.canali?.threads || '')}<br>` +
@@ -583,21 +868,11 @@ async function vpPubblicaStoria() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const folderBar = document.getElementById('vpFolderBar');
-  const folderBtn = document.getElementById('vpBtnOpenFolder');
-  const mediaBadge = document.getElementById('vpMediaCountBadge');
-  const mediaLen = (data.mediaList || []).length;
-  if (mediaBadge) mediaBadge.textContent = `${mediaLen} file`;
-  if (folderBar && folderBtn) {
-    if (imm.folderUrl) {
-      folderBtn.href = imm.folderUrl;
-      folderBar.style.display = 'block';
-    } else {
-      folderBar.style.display = 'none';
-    }
-  }
-
   vpPopulateStylesSelect();
+  vpAttachCanvasDrag();
+  if (typeof vpCheckOAuthCallbackInUrl === 'function') {
+    vpCheckOAuthCallbackInUrl();
+  }
   try {
     const saved = JSON.parse(localStorage.getItem(VP_SESSION_KEY) || 'null');
     if (saved && saved.username && saved.password) {

@@ -207,33 +207,45 @@ function vpGetHappyDoctorSvg() {
   );
 }
 
-function vpCalcolaVisualizzazioniStimate(firstPubIso, seedStr) {
+function vpCalcolaVisualizzazioniStimate(firstPubIso, seedStr, pubCount, pubBonusViews) {
   const startMs = firstPubIso ? new Date(firstPubIso).getTime() : Date.now();
   const safeStart = isNaN(startMs) ? Date.now() : startMs;
-  const daysElapsed = Math.max(1, Math.floor((Date.now() - safeStart) / 86400000) + 1);
+  const daysElapsed = Math.max(0, Math.min(365, Math.floor((Date.now() - safeStart) / 86400000)));
 
-  let seed = 0;
+  let seed = 17;
   const s = String(seedStr || 'giancani');
   for (let i = 0; i < s.length; i++) {
-    seed = (seed * 31 + s.charCodeAt(i)) % 9973;
+    seed = (seed * 31 + s.charCodeAt(i)) % 999983;
   }
 
-  // Giorno 1: ~5.137 - 5.489 (mai numero tondo)
-  let total = 5083 + (seed % 387);
-  const maxDays = Math.min(daysElapsed, 45);
-  for (let d = 2; d <= maxDays; d++) {
-    // Incremento giornaliero variabile (tra ~9.300 e ~19.400) per arrivare attorno a ~550.000
-    const wave = ((seed + d * 137) % 101) / 100;
-    const dailyInc = Math.round(9417 + wave * 9843 + ((d * 73 + seed) % 317));
-    total += dailyInc;
+  // Giorno 1: partenza non tonda tra 15.243 e 29.433
+  const baseDay0 = 15243 + (seed % 14191);
+  // Traguardo a 365 giorni: circa 1.254.876 (con leggera variazione per immobile)
+  const target365 = 1254876 + ((seed % 1487) - 743);
+
+  // Calcola pesi pseudo-casuali deterministici su 365 giorni cosi' da sommare esattamente a (target365 - baseDay0)
+  const weights = new Array(365);
+  let sumW = 0;
+  for (let d = 1; d <= 365; d++) {
+    const jitter = (((d * 7919 + seed * 101) % 701) / 1000) - 0.35; // -0.35 .. +0.35
+    const wave = Math.sin(d * 0.27 + (seed % 17)) * 0.14;
+    const w = Math.max(0.35, 1 + jitter + wave);
+    weights[d - 1] = w;
+    sumW += w;
   }
-  if (daysElapsed > 45) {
-    total += (daysElapsed - 45) * (312 + (seed % 97));
+
+  let cumulative = baseDay0;
+  const budget = target365 - baseDay0;
+  for (let d = 1; d <= daysElapsed; d++) {
+    cumulative += (budget * weights[d - 1]) / sumW;
   }
-  if (total > 559480) {
-    total = 547123 + (seed % 8419);
-  }
-  return total;
+
+  // Ogni pubblicazione social del cliente aggiunge circa 254 visualizzazioni al suo profilo
+  const countNum = Math.max(0, Number(pubCount) || 0);
+  const bonusRaw = Number(pubBonusViews);
+  const bonus = (!isNaN(bonusRaw) && bonusRaw > 0) ? bonusRaw : (countNum * 254);
+
+  return Math.round(cumulative + bonus);
 }
 
 function vpAnimateCounter(elId, targetVal) {

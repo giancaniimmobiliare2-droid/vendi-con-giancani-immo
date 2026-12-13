@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="./css/app.css">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./assets/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Montserrat:wght@600;800&family=Oswald:wght@600;700&family=Outfit:wght@600;800&family=Playfair+Display:wght@600;800&family=Plus+Jakarta+Sans:wght@600;800&family=Poppins:wght@600;800&family=Raleway:wght@600;800&family=Roboto:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <header class="app-header">
@@ -57,12 +60,18 @@
     <section id="tab-cliente" class="tab-panel">
       <div id="vpLoginBox" class="card-kpi">
         <h2>🔐 Accesso Riservato Immobile</h2>
-        <p class="muted">Inserisci username e password ricevuti da Immobiliare Giancani per gestire il tuo singolo immobile, allegare foto o video e pubblicare nelle Storie ogni 4 ore.</p>
+        <p class="muted">Inserisci username (o la tua email) e password ricevuti da Immobiliare Giancani per gestire il tuo immobile e pubblicare nelle Storie ogni 4 ore.</p>
         <div class="input-form">
-          <input type="text" id="vpUser" placeholder="Username cliente (es. venditore_demo)" autocomplete="username">
+          <input type="text" id="vpUser" placeholder="Username o Email cliente (es. venditore_demo)" autocomplete="username">
           <input type="password" id="vpPass" placeholder="Password" autocomplete="current-password">
           <button type="button" class="btn-primary" onclick="vpLogin()">🔓 Accedi al Mio Immobile</button>
+          <div class="vp-oauth-divider"><span>oppure accedi velocemente con</span></div>
+          <div class="vp-oauth-row">
+            <button type="button" class="btn-oauth-google" onclick="vpStartSocialLogin('google')">🔴 Accedi con Google</button>
+            <button type="button" class="btn-oauth-fb" onclick="vpStartSocialLogin('facebook')">🔵 Accedi con Facebook</button>
+          </div>
           <div id="vpLoginErr" class="err-box" style="display:none;"></div>
+          <div id="vpSocialHelp" class="err-box" style="display:none; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;"></div>
         </div>
       </div>
 
@@ -107,14 +116,86 @@
         </div>
 
         <div class="card-kpi">
-          <h3>🎨 Scegli la Grafica &amp; Pubblica nelle Storie</h3>
+          <h3>🎨 Personalizza Grafica, Foto, Testi &amp; Musica</h3>
           <div class="input-form">
-            <select id="vpStileSelect" onchange="vpRedrawSelectedStory()"></select>
+            <div class="vp-style-nav">
+              <button type="button" class="btn-outline btn-xs" onclick="vpStepStyle(-1)" title="Stile precedente">⬅️ Indietro</button>
+              <select id="vpStileSelect" onchange="vpOnStyleChange()"></select>
+              <button type="button" class="btn-outline btn-xs" onclick="vpStepStyle(1)" title="Stile successivo">Avanti ➡️</button>
+            </div>
+
             <div class="vp-canvas-wrap">
               <canvas id="vpStoryCanvas" width="1080" height="1920"></canvas>
             </div>
+
+            <div class="vp-editor-panel">
+              <div class="vp-ctrl-group">
+                <div class="vp-ctrl-title">📷 Inquadratura &amp; Zoom Foto (o trascina sulla foto)</div>
+                <div class="vp-pan-row">
+                  <button type="button" class="btn-xs" onclick="vpPanPhoto(-45, 0)">⬅️</button>
+                  <button type="button" class="btn-xs" onclick="vpPanPhoto(0, -45)">⬆️</button>
+                  <button type="button" class="btn-xs" onclick="vpResetPhoto()" title="Centra foto">🎯</button>
+                  <button type="button" class="btn-xs" onclick="vpPanPhoto(0, 45)">⬇️</button>
+                  <button type="button" class="btn-xs" onclick="vpPanPhoto(45, 0)">➡️</button>
+                </div>
+                <label class="vp-slider-lbl">🔍 Zoom Foto (<span id="lblPhotoZoom">100%</span>)
+                  <input type="range" id="vpPhotoZoom" min="60" max="250" value="100" oninput="vpSyncEditorFromInputs()">
+                </label>
+              </div>
+
+              <div class="vp-ctrl-group">
+                <div class="vp-ctrl-title">✍️ 10 Font, Dimensione Testo &amp; Colori</div>
+                <select id="vpFontSelect" onchange="vpSyncEditorFromInputs()"></select>
+                <label class="vp-slider-lbl">🔠 Zoom Testo (<span id="lblTextZoom">100%</span>)
+                  <input type="range" id="vpTextZoom" min="70" max="155" value="100" oninput="vpSyncEditorFromInputs()">
+                </label>
+                <div class="vp-color-pickers">
+                  <label>Testo <input type="color" id="vpFontColor" value="#ffffff" oninput="vpSyncEditorFromInputs()"></label>
+                  <label>Sfondo Form <input type="color" id="vpCardColor" value="#0f172a" oninput="vpSyncEditorFromInputs()"></label>
+                  <label>Accento <input type="color" id="vpAccentColor" value="#f59e0b" oninput="vpSyncEditorFromInputs()"></label>
+                  <button type="button" id="vpBtnLayerOrder" class="btn-xs" onclick="vpToggleLayerOrder()">🔼 Livello: Avanti</button>
+                </div>
+                <div class="vp-palette-row" id="vpPaletteChips"></div>
+              </div>
+
+              <div class="vp-ctrl-group">
+                <div class="vp-ctrl-title">📐 Posizione Form, Dimensione &amp; Trasparenza</div>
+                <label class="vp-slider-lbl">↕️ Sposta Form Sopra / Sotto (<span id="lblCardY">1220</span> px)
+                  <input type="range" id="vpCardY" min="190" max="1380" value="1220" oninput="vpSyncEditorFromInputs()">
+                </label>
+                <label class="vp-slider-lbl">📏 Dimensione Form (<span id="lblCardScale">100%</span>)
+                  <input type="range" id="vpCardScale" min="78" max="112" value="100" oninput="vpSyncEditorFromInputs()">
+                </label>
+                <label class="vp-slider-lbl">🌫️ Trasparenza Sfondo (<span id="lblCardOpacity">86%</span>)
+                  <input type="range" id="vpCardOpacity" min="15" max="100" value="86" oninput="vpSyncEditorFromInputs()">
+                </label>
+              </div>
+
+              <div class="vp-ctrl-group">
+                <div class="vp-ctrl-title">🎵 Musica Collegata alla Storia</div>
+                <div class="vp-music-row">
+                  <select id="vpMusicSelect" onchange="vpOnMusicSelect()"></select>
+                  <button type="button" id="vpBtnPlayMusic" class="btn-sm" onclick="vpToggleEditorMusic()">▶️ Ascolta</button>
+                </div>
+                <audio id="vpEditorAudio" preload="none" style="display:none;"></audio>
+              </div>
+            </div>
+
             <button type="button" id="btnVpPubblica" class="btn-wa" onclick="vpPubblicaStoria()">📲 Pubblica nelle Storie (FB • IG • Threads)</button>
             <div id="vpPublishResult" style="display:none;"></div>
+          </div>
+        </div>
+
+        <div class="card-kpi">
+          <h3>🔑 Sicurezza Account, Email &amp; Cambio Password</h3>
+          <p class="muted">Inserisci o aggiorna la tua email per abilitare l'accesso rapido con <strong>Google</strong> e <strong>Facebook</strong> e cambiare la tua password.</p>
+          <div class="input-form">
+            <input type="email" id="vpSecEmail" placeholder="La tua Email (es. nome@gmail.com)" autocomplete="email">
+            <input type="password" id="vpSecCurPass" placeholder="Password attuale (obbligatoria per salvare)" autocomplete="current-password">
+            <input type="password" id="vpSecNewPass" placeholder="Nuova Password (lascia vuoto per cambiare solo email)" autocomplete="new-password">
+            <input type="password" id="vpSecNewPass2" placeholder="Conferma Nuova Password" autocomplete="new-password">
+            <button type="button" class="btn-primary" onclick="vpSaveClientSecurity()">💾 Salva Email &amp; Password</button>
+            <div id="vpSecStatus" style="display:none;"></div>
           </div>
         </div>
 
@@ -156,8 +237,8 @@
 
           <div class="vp-counter-box">
             <div class="vp-counter-label">🚀 Copertura &amp; Visualizzazioni Stimate (Rete Portali + Social)</div>
-            <div id="vpViewsCounter" class="vp-counter-num">5.147</div>
-            <div id="vpViewsSub" class="vp-counter-sub">Crescita progressiva giornaliera (da ~5.000 il 1° giorno fino a ~550.000) — Immobiliare Giancani</div>
+            <div id="vpViewsCounter" class="vp-counter-num">21.487</div>
+            <div id="vpViewsSub" class="vp-counter-sub">Crescita progressiva 365 giorni (da 15.000-30.000 fino a ~1.254.876 + ~254 per post) — Immobiliare Giancani</div>
           </div>
         </div>
       </div>
@@ -249,6 +330,8 @@
   <script src="./js/portali_links.js"></script>
   <script src="./js/celebration.js"></script>
   <script src="./js/story_styles.js"></script>
+  <script src="./js/editor_presets.js"></script>
+  <script src="./js/oauth_ui.js"></script>
   <script src="./js/portale_cliente.js"></script>
   <script src="./js/app.js"></script>
 </body>

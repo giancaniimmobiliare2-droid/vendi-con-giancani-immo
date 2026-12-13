@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accesso Social — Vendi Con Giancani Immo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; padding: 18px; }
+    .box { max-width: 420px; width: 100%; background: #1e293b; border: 2px solid #cfa853; border-radius: 16px; padding: 20px; text-align: center; }
+    h2 { color: #facc15; margin-top: 0; }
+    code { display: block; word-break: break-all; background: #0f172a; padding: 10px; border-radius: 10px; font-size: 11px; margin: 10px 0; color: #38bdf8; }
+    .btn { background: #10b981; color: #0f172a; border: none; border-radius: 10px; padding: 11px 16px; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>🔐 Autenticazione Completata</h2>
+    <p id="msg">Trasferimento credenziali all'app Vendi Con Giancani Immo...</p>
+    <code id="tokPreview" style="display:none;"></code>
+    <a id="deepBtn" class="btn" style="display:none;" href="#">📲 Torna all'App</a>
+    <p style="font-size:12px; color:#94a3b8; margin-top:14px;">— Immobiliare Giancani</p>
+  </div>
+  <script>
+    (function () {
+      const hashStr = String(window.location.hash || '').replace(/^#/, '');
+      const params = new URLSearchParams(hashStr);
+      const accessToken = params.get('access_token') || '';
+      const idToken = params.get('id_token') || '';
+      const state = params.get('state') || 'facebook';
+      const provider = state.indexOf('google') !== -1 ? 'google' : 'facebook';
+      const err = params.get('error_description') || params.get('error') || '';
+      const msgEl = document.getElementById('msg');
+
+      if (err) {
+        msgEl.textContent = 'Accesso annullato o negato: ' + err;
+        return;
+      }
+      if (!accessToken && !idToken) {
+        msgEl.textContent = 'Nessun token ricevuto dal provider social.';
+        return;
+      }
+
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage({ type: 'VP_OAUTH_RESULT', provider, accessToken, idToken }, '*');
+        msgEl.textContent = 'Accesso ' + provider + ' riuscito! Questa finestra si sta chiudendo...';
+        setTimeout(() => window.close(), 700);
+        return;
+      }
+
+      const deepBtn = document.getElementById('deepBtn');
+      deepBtn.href = './index.html' + window.location.hash;
+      deepBtn.style.display = 'inline-block';
+      msgEl.textContent = 'Accesso ' + provider + ' verificato! Clicca qui sotto se la finestra non torna automaticamente.';
+    })();
+  </script>
+</body>
+</html>
