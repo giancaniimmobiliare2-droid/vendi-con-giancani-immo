@@ -418,6 +418,9 @@ function vpRenderPortaliAndCounter(imm) {
       );
     }).join('');
   }
+  if (typeof window.initXmlPortaliViewer === 'function') {
+    window.initXmlPortaliViewer('vpXmlPortaliAppBox');
+  }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
     const pCount = Number((imm && imm.pubCount) || 0);
@@ -758,6 +761,84 @@ function vpDrawStoryCanvas(imgSrc) {
   };
 
   function paintFrame(photoImg, logoImg) {
+    if (style.layout === 'collage_5foto_editorial') {
+      const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+      const forest = '#1c352d';
+      const forestSoft = '#2f483f';
+      ctx.fillStyle = '#f4f2ed';
+      ctx.fillRect(0, 0, W, H);
+
+      const zonaH = (imm.indirizzo || 'IMMOBILE ESCLUSIVO').toUpperCase().slice(0, 18);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = forest;
+      ctx.font = '900 54px "Montserrat", sans-serif';
+      ctx.fillText(zonaH, 40, 88);
+      ctx.fillStyle = forestSoft;
+      ctx.font = '600 28px "Montserrat", sans-serif';
+      ctx.fillText('Spazio, luce e panorama • Proposta esclusiva', 40, 128);
+
+      // Logo Immobiliare Giancani in alto a destra
+      if (logoImg) {
+        const lw = 285;
+        const lh = Math.min(100, (logoImg.height / logoImg.width) * lw);
+        ctx.drawImage(logoImg, W - lw - 34, 30, lw, lh);
+      }
+
+      const drawCell = (img, x, y, cw, ch, zoomMul = 1.0) => {
+        if (!img) { ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x, y, cw, ch); return; }
+        const sc = Math.max(cw / img.width, ch / img.height) * zoomMul;
+        const dw = img.width * sc;
+        const dh = img.height * sc;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, cw, ch);
+        ctx.clip();
+        ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+        ctx.restore();
+      };
+      drawCell(photoImg, 30, 160, W - 60, 514, vpEditorState.photoZoom || 1);
+      const cw = (W - 72) / 2;
+      const ch = 272;
+      drawCell(photoImg, 30, 686, cw, ch, (vpEditorState.photoZoom || 1) * 1.12);
+      drawCell(photoImg, 30 + cw + 12, 686, cw, ch, (vpEditorState.photoZoom || 1) * 1.24);
+      drawCell(photoImg, 30, 970, cw, ch, (vpEditorState.photoZoom || 1) * 1.18);
+      drawCell(photoImg, 30 + cw + 12, 970, cw, ch, (vpEditorState.photoZoom || 1) * 1.3);
+
+      const barY = 1264;
+      ctx.fillStyle = forest;
+      ctx.fillRect(0, barY, W, 168);
+      const supTxt = String(imm.superficie || '120 metri quadri').replace(/\b(?:mq\.?|m²|m2)\b/gi, 'metri quadri');
+      const cols = [
+        [supTxt.slice(0, 18), 'SUPERFICIE'],
+        [String(imm.prezzo || 'Tratt. Riservata').slice(0, 16), 'PREZZO'],
+        ['IN VENDITA', 'STATO']
+      ];
+      [42, 410, 760].forEach((cx, i) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = cols[i][0].length > 12 ? '900 30px "Montserrat", sans-serif' : '900 38px "Montserrat", sans-serif';
+        ctx.fillText(cols[i][0], cx, barY + 76);
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = '700 20px "Montserrat", sans-serif';
+        ctx.fillText(cols[i][1], cx, barY + 122);
+      });
+
+      ctx.fillStyle = forest;
+      ctx.font = '900 34px "Montserrat", sans-serif';
+      ctx.fillText((imm.indirizzo || 'Opportunità Immobiliare').slice(0, 34), 40, barY + 236);
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '500 28px "Montserrat", sans-serif';
+      const dLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', W - 80, 5);
+      dLines.forEach((ln, idx) => ctx.fillText(ln, 40, barY + 288 + idx * 42));
+      ctx.fillStyle = forest;
+      ctx.font = '900 28px "Montserrat", sans-serif';
+      ctx.fillText('— Immobiliare Giancani', 40, H - 48);
+      ctx.textAlign = 'right';
+      ctx.font = '700 21px "Montserrat", sans-serif';
+      ctx.fillText('www.immobiliaregiancani.it  •  320 166 7156', W - 40, H - 48);
+      ctx.textAlign = 'left';
+      return;
+    }
+
     ctx.fillStyle = style.bgColor || '#0f172a';
     ctx.fillRect(0, 0, W, H);
 

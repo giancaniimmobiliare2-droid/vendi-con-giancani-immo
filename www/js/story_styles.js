@@ -98,5 +98,15 @@ const VP_STORY_STYLES = [
     textColor: "#333333",
     badgeText: "Minimal",
     layout: "bottom_glass"
+  },
+  {
+    id: 11,
+    nome: "Collage 5 Foto Editorial",
+    bgColor: "#f4f2ed",
+    cardBg: "rgba(244, 242, 237, 0.96)",
+    accentColor: "#1c352d",
+    textColor: "#1c352d",
+    badgeText: "Collage 5 Foto",
+    layout: "collage_5foto_editorial"
   }
 ];
