@@ -28,8 +28,11 @@ const vpEditorState = {
   cardY: 1220,
   cardScale: 1,
   cardInFront: true,
-  musicId: 1
+  musicId: 1,
+  customDesc: ''
 };
+let vpAiDescInterval = null;
+let vpAiNextAllowedMs = 0;
 
 function vpHexToRgba(hex, alpha) {
   const clean = String(hex || '#0f172a').replace('#', '').trim();
@@ -315,6 +318,7 @@ function vpFormatCountdown(ms) {
 
 function vpStartTimer(cooldown) {
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
   if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
   if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   const banner = document.getElementById('vpCooldownBanner');
@@ -417,6 +421,9 @@ function vpRenderPortaliAndCounter(imm) {
         `</a>${extraLinks}</div>`
       );
     }).join('');
+  }
+  if (typeof window.initXmlPortaliViewer === 'function') {
+    window.initXmlPortaliViewer('vpXmlPortaliAppBox');
   }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
@@ -589,9 +596,125 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   }
 
   vpPopulateStylesSelect();
+  vpEditorState.customDesc = imm.descrizioneAi || '';
+  vpUpdateDescPreviewUi();
+  vpStartAiDescTimer(data.aiDescCooldown);
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
   vpRenderPortaliAndCounter(imm);
+}
+
+function vpGetActiveDescription(imm) {
+  const custom = String(vpEditorState.customDesc || '').trim();
+  if (custom) return custom;
+  return String((imm && imm.descrizioneF) || 'Opportunità immobiliare selezionata.').trim();
+}
+
+function vpUpdateDescPreviewUi() {
+  const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+  const preview = document.getElementById('vpActiveDescPreview');
+  const resetBtn = document.getElementById('btnVpResetDesc');
+  const isCustom = !!String(vpEditorState.customDesc || '').trim();
+  if (preview) {
+    const tag = isCustom ? '🤖 Testo AI attivo:' : '📝 Testo base immobile:';
+    preview.innerHTML = `<strong>${tag}</strong> ${vpEscape(vpGetActiveDescription(imm))}`;
+  }
+  if (resetBtn) {
+    resetBtn.style.display = isCustom ? 'inline-flex' : 'none';
+  }
+}
+
+function vpStartAiDescTimer(cooldown) {
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
+  const timerEl = document.getElementById('vpAiDescTimer');
+  const btn = document.getElementById('btnVpAiDesc');
+  const rem = Number((cooldown && cooldown.remainingMs) || 0);
+  vpAiNextAllowedMs = rem > 0 ? (Date.now() + rem) : 0;
+
+  function tickAi() {
+    const left = vpAiNextAllowedMs ? Math.max(0, vpAiNextAllowedMs - Date.now()) : 0;
+    if (left > 0) {
+      const totSec = Math.ceil(left / 1000);
+      const mm = String(Math.floor(totSec / 60)).padStart(2, '0');
+      const ss = String(totSec % 60).padStart(2, '0');
+      if (timerEl) {
+        timerEl.style.color = '#991b1b';
+        timerEl.textContent = `⏳ Prossima descrizione AI tra ${mm}:${ss} (limite 1 volta ogni 15 min)`;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.55';
+      }
+    } else {
+      if (timerEl) {
+        timerEl.style.color = '#166534';
+        timerEl.textContent = "🟢 Pronto: puoi generare una variante AI (senza modificare l'originale).";
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+      if (vpAiDescInterval) {
+        clearInterval(vpAiDescInterval);
+        vpAiDescInterval = null;
+      }
+    }
+  }
+
+  tickAi();
+  if (rem > 0) {
+    vpAiDescInterval = setInterval(tickAi, 1000);
+  }
+}
+
+async function vpRiformulaDescrizioneConAI() {
+  if (!vpSession) return;
+  if (vpAiNextAllowedMs && Date.now() < vpAiNextAllowedMs) {
+    mostraToast('Puoi cambiare descrizione con AI 1 volta ogni 15 minuti.');
+    return;
+  }
+  const btn = document.getElementById('btnVpAiDesc');
+  if (btn) btn.disabled = true;
+  mostraToast('✨ AI al lavoro per creare una nuova descrizione...');
+  try {
+    const res = await vpPostApi({
+      action: 'venditore_ai_descrizione',
+      username: vpSession.username,
+      password: vpSession.password,
+      sessionToken: vpSession.sessionToken || '',
+      idImmobile: vpSession.data?.immobile?.id || ''
+    });
+    if (!res || !res.ok) {
+      if (res && res.cooldown) {
+        vpStartAiDescTimer({ remainingMs: res.remainingMs });
+      }
+      mostraToast((res && res.error) || 'AI non disponibile al momento.');
+      return;
+    }
+    vpEditorState.customDesc = res.descrizioneAi || '';
+    if (vpSession.data && vpSession.data.immobile) {
+      vpSession.data.immobile.descrizioneAi = vpEditorState.customDesc;
+    }
+    vpUpdateDescPreviewUi();
+    vpStartAiDescTimer(res.aiDescCooldown);
+    vpHasUserEdited = true;
+    vpRedrawSelectedStory();
+    vpShowDoctorCheer();
+    mostraToast('✨ Nuova descrizione AI applicata alla grafica!');
+  } catch (e) {
+    mostraToast('Errore connessione AI: ' + e.message);
+  } finally {
+    if (btn && (!vpAiNextAllowedMs || Date.now() >= vpAiNextAllowedMs)) {
+      btn.disabled = false;
+    }
+  }
+}
+
+function vpRipristinaDescrizioneOriginale() {
+  vpEditorState.customDesc = '';
+  vpUpdateDescPreviewUi();
+  vpRedrawSelectedStory();
+  mostraToast('↩️ Ripristinata descrizione originale');
 }
 
 async function vpLogin() {
@@ -634,6 +757,7 @@ function vpLogout() {
   vpSelectedDataUrl = '';
   localStorage.removeItem(VP_SESSION_KEY);
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
   if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
   if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   if (typeof vpStopHappyMusic === 'function') vpStopHappyMusic();
@@ -758,6 +882,98 @@ function vpDrawStoryCanvas(imgSrc) {
   };
 
   function paintFrame(photoImg, logoImg) {
+    if (style.layout === 'collage_5foto_editorial') {
+      const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+      const forest = '#1c352d';
+      const forestSoft = '#2f483f';
+      ctx.fillStyle = '#f4f2ed';
+      ctx.fillRect(0, 0, W, H);
+
+      const zonaH = (imm.indirizzo || 'IMMOBILE ESCLUSIVO').toUpperCase().slice(0, 18);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = forest;
+      ctx.font = '900 54px "Montserrat", sans-serif';
+      ctx.fillText(zonaH, 40, 88);
+      ctx.fillStyle = forestSoft;
+      ctx.font = '600 28px "Montserrat", sans-serif';
+      ctx.fillText('Spazio, luce e panorama • Proposta esclusiva', 40, 128);
+
+      // Logo Immobiliare Giancani in alto a destra
+      if (logoImg) {
+        const lw = 285;
+        const lh = Math.min(100, (logoImg.height / logoImg.width) * lw);
+        ctx.drawImage(logoImg, W - lw - 34, 30, lw, lh);
+      }
+
+      const drawCell = (img, x, y, cw, ch, zoomMul = 1.0) => {
+        if (!img) { ctx.fillStyle = '#cbd5e1'; ctx.fillRect(x, y, cw, ch); return; }
+        const sc = Math.max(cw / img.width, ch / img.height) * zoomMul;
+        const dw = img.width * sc;
+        const dh = img.height * sc;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, cw, ch);
+        ctx.clip();
+        ctx.drawImage(img, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+        ctx.restore();
+      };
+      drawCell(photoImg, 30, 160, W - 60, 514, vpEditorState.photoZoom || 1);
+      // Badge SI VENDE ben visibile in alto a sinistra sulla Hero
+      ctx.save();
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(48, 178, 224, 62, 31);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 30px "Montserrat", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SI VENDE', 160, 220);
+      ctx.restore();
+      const cw = (W - 72) / 2;
+      const ch = 272;
+      drawCell(photoImg, 30, 686, cw, ch, (vpEditorState.photoZoom || 1) * 1.12);
+      drawCell(photoImg, 30 + cw + 12, 686, cw, ch, (vpEditorState.photoZoom || 1) * 1.24);
+      drawCell(photoImg, 30, 970, cw, ch, (vpEditorState.photoZoom || 1) * 1.18);
+      drawCell(photoImg, 30 + cw + 12, 970, cw, ch, (vpEditorState.photoZoom || 1) * 1.3);
+
+      const barY = 1264;
+      ctx.fillStyle = forest;
+      ctx.fillRect(0, barY, W, 168);
+      const supTxt = String(imm.superficie || '120 metri quadri').replace(/\b(?:mq\.?|m²|m2)\b/gi, 'metri quadri');
+      const cols = [
+        [supTxt.slice(0, 18), 'SUPERFICIE'],
+        [String(imm.prezzo || 'Tratt. Riservata').slice(0, 16), 'PREZZO'],
+        ['IN VENDITA', 'STATO']
+      ];
+      [42, 410, 760].forEach((cx, i) => {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = cols[i][0].length > 12 ? '900 30px "Montserrat", sans-serif' : '900 38px "Montserrat", sans-serif';
+        ctx.fillText(cols[i][0], cx, barY + 76);
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = '700 20px "Montserrat", sans-serif';
+        ctx.fillText(cols[i][1], cx, barY + 122);
+      });
+
+      ctx.fillStyle = forest;
+      ctx.font = '900 34px "Montserrat", sans-serif';
+      ctx.fillText((imm.indirizzo || 'Opportunità Immobiliare').slice(0, 34), 40, barY + 236);
+      ctx.fillStyle = '#1f2937';
+      ctx.font = '500 28px "Montserrat", sans-serif';
+      const dLines = vpWrapText(ctx, vpGetActiveDescription(imm), W - 80, 5);
+      dLines.forEach((ln, idx) => ctx.fillText(ln, 40, barY + 288 + idx * 42));
+      ctx.fillStyle = forest;
+      ctx.font = '900 28px "Montserrat", sans-serif';
+      ctx.fillText('— Immobiliare Giancani', 40, H - 48);
+      ctx.textAlign = 'right';
+      ctx.font = '700 21px "Montserrat", sans-serif';
+      ctx.fillText('www.immobiliaregiancani.it  •  320 166 7156', W - 40, H - 48);
+      ctx.textAlign = 'left';
+      return;
+    }
+
     ctx.fillStyle = style.bgColor || '#0f172a';
     ctx.fillRect(0, 0, W, H);
 
@@ -839,7 +1055,7 @@ function vpDrawStoryCanvas(imgSrc) {
 
       const descFontPx = Math.round(31 * tZoom);
       ctx.font = `${descFontPx}px ${fam}`;
-      const descLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', cardW - padX * 2, 6);
+      const descLines = vpWrapText(ctx, vpGetActiveDescription(imm), cardW - padX * 2, 6);
       descLines.forEach((ln, idx) => {
         ctx.fillText(ln, cardX + padX, cardY + Math.round(198 * cScale) + idx * Math.round(descFontPx * 1.42));
       });
@@ -962,6 +1178,7 @@ async function vpPubblicaStoria() {
       idImmobile: vpSession.data?.immobile?.id || '',
       stileGrafica: stileNome,
       musica: musicNome,
+      customDescrizione: vpEditorState.customDesc || '',
       imageBase64: imgB64
     });
 

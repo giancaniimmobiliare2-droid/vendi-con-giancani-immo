@@ -1,9 +1,17 @@
-const CACHE_NAME = 'vendi-giancani-v1';
+const CACHE_NAME = 'vendi-giancani-v3';
 const ASSETS = [
   './',
   './index.html',
   './css/app.css',
   './js/app.js',
+  './js/xml_portali_viewer.js',
+  './data/feed-trovit.xml',
+  './data/feed-kyero.xml',
+  './data/feed-openimmo.xml',
+  './data/sitemap-caasa.xml',
+  './data/annunci_portali_sheet.json',
+  './data/portali_mondiali_config.json',
+  './data/SHEET_ANNUNCI_PORTALI.html',
   './manifest.json',
   './assets/icon-192.png',
   './assets/icon-512.png',

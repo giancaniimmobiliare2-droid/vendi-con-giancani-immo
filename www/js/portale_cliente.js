@@ -28,8 +28,11 @@ const vpEditorState = {
   cardY: 1220,
   cardScale: 1,
   cardInFront: true,
-  musicId: 1
+  musicId: 1,
+  customDesc: ''
 };
+let vpAiDescInterval = null;
+let vpAiNextAllowedMs = 0;
 
 function vpHexToRgba(hex, alpha) {
   const clean = String(hex || '#0f172a').replace('#', '').trim();
@@ -315,6 +318,7 @@ function vpFormatCountdown(ms) {
 
 function vpStartTimer(cooldown) {
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
   if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
   if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   const banner = document.getElementById('vpCooldownBanner');
@@ -592,9 +596,125 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   }
 
   vpPopulateStylesSelect();
+  vpEditorState.customDesc = imm.descrizioneAi || '';
+  vpUpdateDescPreviewUi();
+  vpStartAiDescTimer(data.aiDescCooldown);
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
   vpRenderPortaliAndCounter(imm);
+}
+
+function vpGetActiveDescription(imm) {
+  const custom = String(vpEditorState.customDesc || '').trim();
+  if (custom) return custom;
+  return String((imm && imm.descrizioneF) || 'Opportunità immobiliare selezionata.').trim();
+}
+
+function vpUpdateDescPreviewUi() {
+  const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+  const preview = document.getElementById('vpActiveDescPreview');
+  const resetBtn = document.getElementById('btnVpResetDesc');
+  const isCustom = !!String(vpEditorState.customDesc || '').trim();
+  if (preview) {
+    const tag = isCustom ? '🤖 Testo AI attivo:' : '📝 Testo base immobile:';
+    preview.innerHTML = `<strong>${tag}</strong> ${vpEscape(vpGetActiveDescription(imm))}`;
+  }
+  if (resetBtn) {
+    resetBtn.style.display = isCustom ? 'inline-flex' : 'none';
+  }
+}
+
+function vpStartAiDescTimer(cooldown) {
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
+  const timerEl = document.getElementById('vpAiDescTimer');
+  const btn = document.getElementById('btnVpAiDesc');
+  const rem = Number((cooldown && cooldown.remainingMs) || 0);
+  vpAiNextAllowedMs = rem > 0 ? (Date.now() + rem) : 0;
+
+  function tickAi() {
+    const left = vpAiNextAllowedMs ? Math.max(0, vpAiNextAllowedMs - Date.now()) : 0;
+    if (left > 0) {
+      const totSec = Math.ceil(left / 1000);
+      const mm = String(Math.floor(totSec / 60)).padStart(2, '0');
+      const ss = String(totSec % 60).padStart(2, '0');
+      if (timerEl) {
+        timerEl.style.color = '#991b1b';
+        timerEl.textContent = `⏳ Prossima descrizione AI tra ${mm}:${ss} (limite 1 volta ogni 15 min)`;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.style.opacity = '0.55';
+      }
+    } else {
+      if (timerEl) {
+        timerEl.style.color = '#166534';
+        timerEl.textContent = "🟢 Pronto: puoi generare una variante AI (senza modificare l'originale).";
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.style.opacity = '1';
+      }
+      if (vpAiDescInterval) {
+        clearInterval(vpAiDescInterval);
+        vpAiDescInterval = null;
+      }
+    }
+  }
+
+  tickAi();
+  if (rem > 0) {
+    vpAiDescInterval = setInterval(tickAi, 1000);
+  }
+}
+
+async function vpRiformulaDescrizioneConAI() {
+  if (!vpSession) return;
+  if (vpAiNextAllowedMs && Date.now() < vpAiNextAllowedMs) {
+    mostraToast('Puoi cambiare descrizione con AI 1 volta ogni 15 minuti.');
+    return;
+  }
+  const btn = document.getElementById('btnVpAiDesc');
+  if (btn) btn.disabled = true;
+  mostraToast('✨ AI al lavoro per creare una nuova descrizione...');
+  try {
+    const res = await vpPostApi({
+      action: 'venditore_ai_descrizione',
+      username: vpSession.username,
+      password: vpSession.password,
+      sessionToken: vpSession.sessionToken || '',
+      idImmobile: vpSession.data?.immobile?.id || ''
+    });
+    if (!res || !res.ok) {
+      if (res && res.cooldown) {
+        vpStartAiDescTimer({ remainingMs: res.remainingMs });
+      }
+      mostraToast((res && res.error) || 'AI non disponibile al momento.');
+      return;
+    }
+    vpEditorState.customDesc = res.descrizioneAi || '';
+    if (vpSession.data && vpSession.data.immobile) {
+      vpSession.data.immobile.descrizioneAi = vpEditorState.customDesc;
+    }
+    vpUpdateDescPreviewUi();
+    vpStartAiDescTimer(res.aiDescCooldown);
+    vpHasUserEdited = true;
+    vpRedrawSelectedStory();
+    vpShowDoctorCheer();
+    mostraToast('✨ Nuova descrizione AI applicata alla grafica!');
+  } catch (e) {
+    mostraToast('Errore connessione AI: ' + e.message);
+  } finally {
+    if (btn && (!vpAiNextAllowedMs || Date.now() >= vpAiNextAllowedMs)) {
+      btn.disabled = false;
+    }
+  }
+}
+
+function vpRipristinaDescrizioneOriginale() {
+  vpEditorState.customDesc = '';
+  vpUpdateDescPreviewUi();
+  vpRedrawSelectedStory();
+  mostraToast('↩️ Ripristinata descrizione originale');
 }
 
 async function vpLogin() {
@@ -637,6 +757,7 @@ function vpLogout() {
   vpSelectedDataUrl = '';
   localStorage.removeItem(VP_SESSION_KEY);
   if (vpCooldownInterval) clearInterval(vpCooldownInterval);
+  if (vpAiDescInterval) clearInterval(vpAiDescInterval);
   if (vpSpotlightInterval) clearInterval(vpSpotlightInterval);
   if (vpCelebComicInterval) clearInterval(vpCelebComicInterval);
   if (typeof vpStopHappyMusic === 'function') vpStopHappyMusic();
@@ -841,7 +962,7 @@ function vpDrawStoryCanvas(imgSrc) {
       ctx.fillText((imm.indirizzo || 'Opportunità Immobiliare').slice(0, 34), 40, barY + 236);
       ctx.fillStyle = '#1f2937';
       ctx.font = '500 28px "Montserrat", sans-serif';
-      const dLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', W - 80, 5);
+      const dLines = vpWrapText(ctx, vpGetActiveDescription(imm), W - 80, 5);
       dLines.forEach((ln, idx) => ctx.fillText(ln, 40, barY + 288 + idx * 42));
       ctx.fillStyle = forest;
       ctx.font = '900 28px "Montserrat", sans-serif';
@@ -934,7 +1055,7 @@ function vpDrawStoryCanvas(imgSrc) {
 
       const descFontPx = Math.round(31 * tZoom);
       ctx.font = `${descFontPx}px ${fam}`;
-      const descLines = vpWrapText(ctx, imm.descrizioneF || 'Opportunità immobiliare selezionata.', cardW - padX * 2, 6);
+      const descLines = vpWrapText(ctx, vpGetActiveDescription(imm), cardW - padX * 2, 6);
       descLines.forEach((ln, idx) => {
         ctx.fillText(ln, cardX + padX, cardY + Math.round(198 * cScale) + idx * Math.round(descFontPx * 1.42));
       });
@@ -1057,6 +1178,7 @@ async function vpPubblicaStoria() {
       idImmobile: vpSession.data?.immobile?.id || '',
       stileGrafica: stileNome,
       musica: musicNome,
+      customDescrizione: vpEditorState.customDesc || '',
       imageBase64: imgB64
     });
 
