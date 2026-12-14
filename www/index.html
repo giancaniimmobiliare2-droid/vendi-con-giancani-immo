@@ -237,7 +237,7 @@
           <p class="muted">Controlla tutti i canali ufficiali e i portali immobiliari su cui Immobiliare Giancani promuove gli immobili.</p>
 
           <div class="vp-social-strip">
-            <a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener" class="btn-primary">🏠 Sito Ufficiale Immobiliare Giancani</a>
+            <a href="https://www.immobiliaregiancani.it/" onclick="return vpOpenInAppBrowser(this.href, 'Sito Ufficiale Immobiliare Giancani')" class="btn-primary">🏠 Sito Ufficiale Immobiliare Giancani</a>
             <a href="https://www.facebook.com/stories/234931856561526" target="_blank" rel="noopener" class="btn-outline">📘 Facebook Stories</a>
             <a href="https://www.instagram.com/giancani_immobiliare/" target="_blank" rel="noopener" class="btn-outline">📸 Instagram</a>
             <a href="https://www.threads.net/@giancani_immobiliare" target="_blank" rel="noopener" class="btn-outline">🧵 Threads</a>
@@ -351,6 +351,26 @@
     <button type="button" data-tab="tab-fascicolo" onclick="cambiaTab(this)">📂<span>Vendi &amp; Doc</span></button>
     <button type="button" data-tab="tab-diretta" onclick="cambiaTab(this)">📺<span>Diretta TV</span></button>
   </nav>
+
+  <!-- BROWSER INTERNO IN-APP PER PORTALI & ANNUNCI -->
+  <div id="vpInAppBrowserModal" class="vp-browser-modal" style="display:none;" role="dialog" aria-modal="true">
+    <div class="vp-browser-bar">
+      <button type="button" class="btn-xs" onclick="vpCloseInAppBrowser()">← Torna all'App</button>
+      <div class="vp-browser-meta">
+        <strong id="vpBrowserTitle">Portale Immobiliare</strong>
+        <span id="vpBrowserHost">www.immobiliaregiancani.it</span>
+      </div>
+      <div class="vp-browser-actions">
+        <button type="button" class="btn-xs" onclick="vpCopyPropertyForSearch()" title="Copia titolo per cercare">📋 Copia</button>
+        <button type="button" class="btn-xs" onclick="vpReloadInAppBrowser()" title="Ricarica">🔄</button>
+        <a id="vpBrowserExtLink" href="#" target="_blank" rel="noopener" class="btn-xs" title="Apri nel browser esterno se bloccato">↗️</a>
+      </div>
+    </div>
+    <div id="vpBrowserTipBar" class="vp-browser-tip">
+      🔍 Pagina agenzia <strong>Immobiliare Giancani</strong>: scorri o cerca qui il tuo immobile (<span id="vpBrowserPropName"></span>).
+    </div>
+    <iframe id="vpInAppBrowserFrame" class="vp-browser-frame" title="Browser Interno Immobiliare Giancani" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"></iframe>
+  </div>
 
   <div id="toastMsg" class="toast"></div>
   <script src="./js/portali_links.js"></script>

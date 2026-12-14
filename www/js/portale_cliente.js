@@ -375,6 +375,59 @@ function vpStartPortalSpotlight() {
   }, 1800);
 }
 
+let vpLastBrowserUrl = '';
+
+function vpOpenInAppBrowser(url, title) {
+  const modal = document.getElementById('vpInAppBrowserModal');
+  const frame = document.getElementById('vpInAppBrowserFrame');
+  const titleEl = document.getElementById('vpBrowserTitle');
+  const hostEl = document.getElementById('vpBrowserHost');
+  const extEl = document.getElementById('vpBrowserExtLink');
+  const propEl = document.getElementById('vpBrowserPropName');
+  const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+  if (!modal || !frame || !url) {
+    if (url) window.open(url, '_blank', 'noopener');
+    return false;
+  }
+  vpLastBrowserUrl = url;
+  if (titleEl) titleEl.textContent = title || 'Vetrina Immobiliare Giancani';
+  try {
+    if (hostEl) hostEl.textContent = new URL(url).hostname;
+  } catch (e) {
+    if (hostEl) hostEl.textContent = url;
+  }
+  if (extEl) extEl.href = url;
+  if (propEl) propEl.textContent = imm.indirizzo || imm.id || 'il tuo immobile';
+  frame.src = url;
+  modal.style.display = 'flex';
+  return false;
+}
+
+function vpCloseInAppBrowser() {
+  const modal = document.getElementById('vpInAppBrowserModal');
+  const frame = document.getElementById('vpInAppBrowserFrame');
+  if (modal) modal.style.display = 'none';
+  if (frame) frame.src = 'about:blank';
+}
+
+function vpReloadInAppBrowser() {
+  const frame = document.getElementById('vpInAppBrowserFrame');
+  if (frame && vpLastBrowserUrl) {
+    frame.src = vpLastBrowserUrl;
+    mostraToast('Ricaricamento pagina...');
+  }
+}
+
+function vpCopyPropertyForSearch() {
+  const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
+  const txt = imm.indirizzo || imm.id || 'Immobiliare Giancani';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => mostraToast(`Copiato "${txt}" per la ricerca!`));
+  } else {
+    mostraToast(`Cerca: ${txt}`);
+  }
+}
+
 function vpToggleViewsInfo() {
   const panel = document.getElementById('vpCounterInfoPanel');
   if (!panel) return;
@@ -387,7 +440,7 @@ function vpToggleViewsInfo() {
   const msgWa = encodeURIComponent(`Salve Immobiliare Giancani, vorrei vedere o avere informazioni sulle pubblicazioni e visualizzazioni del mio immobile ${imm.indirizzo || ''} (Rif: ${imm.id || ''}).`);
   const portaliHtml = (typeof VP_PORTALI_UFFICIALI !== 'undefined' && Array.isArray(VP_PORTALI_UFFICIALI))
     ? VP_PORTALI_UFFICIALI.map((p) => (
-      `<a class="btn-outline" style="padding:7px 10px; font-size:12px;" href="${vpEscape(p.url)}" target="_blank" rel="noopener">🌐 ${vpEscape(p.nome)}</a>`
+      `<button type="button" class="btn-outline" style="padding:7px 10px; font-size:12px;" onclick="vpOpenInAppBrowser('${vpEscape(p.url)}', '${vpEscape(p.nome)}')">🌐 ${vpEscape(p.nome)}</button>`
     )).join('')
     : '';
   panel.innerHTML =
@@ -409,21 +462,21 @@ function vpRenderPortaliAndCounter(imm) {
     grid.innerHTML = VP_PORTALI_UFFICIALI.map((p) => {
       let extraLinks = '';
       if (p.profiloUrl) {
-        extraLinks += `<a style="font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px;" href="${vpEscape(p.profiloUrl)}" target="_blank" rel="noopener">👤 Profilo agenzia</a>`;
+        extraLinks += `<button type="button" style="background:none;border:0;padding:0;font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px; cursor:pointer;" onclick="event.stopPropagation(); vpOpenInAppBrowser('${vpEscape(p.profiloUrl)}', '${vpEscape(p.nome)} — Profilo')">👤 Profilo agenzia</button>`;
       }
       if (p.enUrl) {
-        extraLinks += `<a style="font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px;" href="${vpEscape(p.enUrl)}" target="_blank" rel="noopener">🇬🇧 Versione Inglese</a>`;
+        extraLinks += `<button type="button" style="background:none;border:0;padding:0;font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px; cursor:pointer;" onclick="event.stopPropagation(); vpOpenInAppBrowser('${vpEscape(p.enUrl)}', '${vpEscape(p.nome)} — EN')">🇬🇧 Versione Inglese</button>`;
       }
       return (
-        `<div class="vp-portal-pill">` +
-        `<a href="${vpEscape(p.url)}" target="_blank" rel="noopener" style="text-decoration:none; color:inherit; display:block;">` +
+        `<div class="vp-portal-pill" role="button" tabindex="0" onclick="vpOpenInAppBrowser('${vpEscape(p.url)}', '${vpEscape(p.nome)}')">` +
+        `<div style="display:block; cursor:pointer;">` +
         `<strong>🌐 ${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)} • ${vpEscape(p.tipo || 'Scheda Live')}</span>` +
-        `</a>${extraLinks}</div>`
+        `</div>${extraLinks}</div>`
       );
     }).join('');
   }
   if (typeof window.initXmlPortaliViewer === 'function') {
-    window.initXmlPortaliViewer('vpXmlPortaliAppBox');
+    window.initXmlPortaliViewer('vpXmlPortaliAppBox', imm);
   }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {
