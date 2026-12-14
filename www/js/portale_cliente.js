@@ -797,6 +797,20 @@ function vpDrawStoryCanvas(imgSrc) {
         ctx.restore();
       };
       drawCell(photoImg, 30, 160, W - 60, 514, vpEditorState.photoZoom || 1);
+      // Badge SI VENDE ben visibile in alto a sinistra sulla Hero
+      ctx.save();
+      ctx.fillStyle = '#dc2626';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(48, 178, 224, 62, 31);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 30px "Montserrat", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SI VENDE', 160, 220);
+      ctx.restore();
       const cw = (W - 72) / 2;
       const ch = 272;
       drawCell(photoImg, 30, 686, cw, ch, (vpEditorState.photoZoom || 1) * 1.12);
