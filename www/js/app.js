@@ -164,7 +164,11 @@ function apriStanzaDaria() {
 }
 
 function apriIncaricoDigitale() {
-  window.open(`${MASTER_WEBAPP_URL}?page=incarico`, '_blank', 'noopener');
+  if (typeof window.incOpenNativeTab === 'function') {
+    window.incOpenNativeTab();
+    return;
+  }
+  switchTabById('tab-incarico');
 }
 
 function caricaDirettaVerticale() {

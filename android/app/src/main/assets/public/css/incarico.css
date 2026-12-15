@@ -1,0 +1,316 @@
+/* ============================================================================
+ * ✍️ STILI NATIVI CONTRATTO INCARICO DI VENDITA IN-APP
+ * — Immobiliare Giancani
+ * ============================================================================ */
+.inc-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+  color: #ffffff;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+
+.inc-header-bar h2 {
+  margin: 0;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.inc-header-bar small {
+  display: block;
+  font-size: 11px;
+  color: #fecaca;
+}
+
+.inc-step-bar {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.inc-step-chip {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 6px 2px;
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.inc-step-chip.active {
+  background: #7f1d1d;
+  color: #ffffff;
+  border-color: #7f1d1d;
+}
+
+.inc-step-pane {
+  display: none;
+}
+
+.inc-step-pane.active {
+  display: block;
+}
+
+.inc-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+}
+
+.inc-card h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: #7f1d1d;
+}
+
+.inc-sub {
+  font-size: 11.5px;
+  color: #64748b;
+  margin: 0 0 8px;
+}
+
+.inc-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #334155;
+  margin: 6px 0 3px;
+}
+
+.inc-card input,
+.inc-card select,
+.inc-card textarea {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 9px;
+  font-size: 13px;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.inc-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.inc-grid-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 64px;
+  gap: 6px;
+}
+
+.inc-flex-row,
+.inc-row-head,
+.inc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.inc-btn,
+.inc-btn-sec,
+.inc-btn-sm,
+.inc-btn-del {
+  border: 0;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 10px 14px;
+  font-size: 12.5px;
+}
+
+.inc-btn {
+  background: #7f1d1d;
+  color: #ffffff;
+  width: 100%;
+}
+
+.inc-nav .inc-btn,
+.inc-nav .inc-btn-sec {
+  flex: 1;
+}
+
+.inc-btn-sec {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.inc-btn-sm {
+  background: #1d4ed8;
+  color: #ffffff;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.inc-btn-del {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 6px 10px;
+  font-size: 11.5px;
+}
+
+.inc-provv {
+  background: #fef2f2;
+  border-color: #fecaca;
+  margin-top: 10px;
+}
+
+.inc-vend-card {
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.inc-vend-card .vend-prefisso {
+  width: 82px;
+  flex-shrink: 0;
+}
+
+.inc-otp-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+  padding: 7px;
+}
+
+.inc-otp-box .input-otp {
+  width: 68px;
+  text-align: center;
+  font-weight: 900;
+}
+
+.blocco-canvas-venditore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.inc-aml-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.inc-aml-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.inc-autosave-bar {
+  margin-top: 10px;
+  background: #eef2ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+  padding: 8px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.inc-loader {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff7ed;
+  border: 1.5px solid #fdba74;
+  color: #9a3412;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.inc-firma-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.96);
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+}
+
+.inc-firma-head {
+  text-align: center;
+  color: #ffffff;
+}
+
+.inc-firma-head span {
+  display: block;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.inc-firma-head small {
+  color: #94a3b8;
+  font-size: 11.5px;
+}
+
+.inc-firma-canvas-wrap {
+  flex: 1;
+  background: #ffffff;
+  border: 3px dashed #64748b;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+#inc_canvasFullscreen {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.inc-firma-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.inc-firma-actions button {
+  flex: 1;
+}
+
+.inc-riepilogo-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  margin-bottom: 10px;
+}
