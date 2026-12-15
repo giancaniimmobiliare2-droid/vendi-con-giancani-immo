@@ -334,14 +334,9 @@ function vpStartTimer(cooldown) {
       banner.className = left > 0 ? 'vp-cooldown-banner locked' : 'vp-cooldown-banner';
       banner.textContent = left > 0 ? `⏳ Pausa 4 ore — Prossima storia tra ${vpFormatCountdown(left)}` : '🟢 Puoi pubblicare ora 1 storia!';
     }
-    const btnClip = document.getElementById('btnVpPubblicaClipYt');
     if (btn) {
       btn.disabled = left > 0;
       btn.style.opacity = left > 0 ? '0.55' : '1';
-    }
-    if (btnClip) {
-      btnClip.disabled = left > 0;
-      btnClip.style.opacity = left > 0 ? '0.55' : '1';
     }
     if (left <= 0 && vpCooldownInterval) {
       clearInterval(vpCooldownInterval);
