@@ -649,6 +649,9 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   if (typeof window.vpRenderYouTubeWindow === 'function') {
     window.vpRenderYouTubeWindow(data.youtubeVideos || [], imm);
   }
+  if (typeof window.vpRenderVisiteFisiche === 'function') {
+    window.vpRenderVisiteFisiche(data.physicalVisits || {}, imm);
+  }
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
   vpRenderPortaliAndCounter(imm);

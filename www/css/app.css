@@ -1541,3 +1541,166 @@ button:active {
   border-radius: 8px;
   font-size: 12.5px;
 }
+
+.vp-vis-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.vp-vis-big-num {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.vp-vis-big-num span {
+  font-size: 30px;
+  font-weight: 900;
+  color: #047857;
+}
+
+.vp-vis-big-num small {
+  font-size: 12px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.vp-vis-season-pill {
+  font-size: 11px;
+  font-weight: 800;
+  background: #eff6ff;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.vp-vis-stage {
+  position: relative;
+  background: linear-gradient(135deg, #fffbeb 0%, #f0fdf4 100%);
+  border: 2px solid #22c55e;
+  border-radius: 14px;
+  padding: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.vp-vis-confetti {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.vp-vis-stage-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px;
+  align-items: center;
+}
+
+.vp-vis-doc-col {
+  text-align: center;
+}
+
+.vp-vis-doc-svg {
+  width: 84px;
+  height: 84px;
+  display: block;
+  margin: 0 auto;
+  animation: vpDocBounce 0.8s ease-in-out infinite alternate;
+}
+
+.vp-vis-doc-bubble {
+  background: #ffffff;
+  border: 1.5px solid #22c55e;
+  border-radius: 10px;
+  padding: 5px 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  color: #065f46;
+  margin-top: 4px;
+}
+
+.vp-vis-esiti-col {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.vp-vis-esiti-title {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.vp-esito-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  color: #475569;
+  font-weight: 700;
+}
+
+.vp-esito-box.active {
+  background: linear-gradient(90deg, #dcfce7 0%, #fef08a 100%);
+  border: 2px solid #16a34a;
+  color: #0f172a;
+  font-weight: 900;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+}
+
+.vp-esito-badge {
+  margin-left: auto;
+  background: #16a34a;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.vp-esito-wait {
+  font-size: 10.5px;
+  color: #b45309;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.vp-vis-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.vp-vis-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 11.5px;
+}
+
+.vp-vis-esito-tag {
+  font-weight: 800;
+  color: #047857;
+  font-size: 11px;
+  text-align: right;
+}
