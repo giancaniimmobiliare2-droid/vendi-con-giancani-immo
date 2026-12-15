@@ -467,16 +467,18 @@ function vpRenderPortaliAndCounter(imm) {
       if (p.enUrl) {
         extraLinks += `<button type="button" style="background:none;border:0;padding:0;font-size:10.5px; color:#0e7490; font-weight:700; display:inline-block; margin-top:3px; cursor:pointer;" onclick="event.stopPropagation(); vpOpenInAppBrowser('${vpEscape(p.enUrl)}', '${vpEscape(p.nome)} — EN')">🇬🇧 Versione Inglese</button>`;
       }
+      const logo = typeof window.vpBrandLogoHtml === 'function' ? window.vpBrandLogoHtml(p, 26) : '';
       return (
         `<div class="vp-portal-pill" role="button" tabindex="0" onclick="vpOpenInAppBrowser('${vpEscape(p.url)}', '${vpEscape(p.nome)}')">` +
-        `<div style="display:block; cursor:pointer;">` +
-        `<strong>🌐 ${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)} • ${vpEscape(p.tipo || 'Scheda Live')}</span>` +
+        `<div style="display:flex; align-items:center; gap:8px; cursor:pointer;">` +
+        logo +
+        `<div style="min-width:0; flex:1;"><strong>${vpEscape(p.nome)}</strong><span>${vpEscape(p.paese)} • ${vpEscape(p.tipo || 'Scheda Live')}</span></div>` +
         `</div>${extraLinks}</div>`
       );
     }).join('');
   }
-  if (typeof window.initXmlPortaliViewer === 'function') {
-    window.initXmlPortaliViewer('vpXmlPortaliAppBox', imm);
+  if (typeof window.initPortaliSocialDirectory === 'function') {
+    window.initPortaliSocialDirectory('vpPortaliSocialDirectory');
   }
 
   if (typeof vpCalcolaVisualizzazioniStimate === 'function' && typeof vpAnimateCounter === 'function') {

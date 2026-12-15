@@ -30,11 +30,11 @@ const VP_PORTALI_UFFICIALI = [
     "tipo": "Vetrina Ufficiale MLS LIVE"
   },
   {
-    "paese": "Italia (XML Kyero)",
+    "paese": "Italia",
     "nome": "Globimmo Italia (Profilo + Immobili)",
     "url": "https://www.globimmo.net/it/agency/1171176/search",
     "profiloUrl": "https://www.globimmo.net/it/agency/1171176/",
-    "tipo": "Profilo & Immobili XML Attivi"
+    "tipo": "Profilo & Immobili Attivi"
   },
   {
     "paese": "Italia (Profilo Pubblico)",
@@ -44,7 +44,7 @@ const VP_PORTALI_UFFICIALI = [
     "tipo": "Profilo Pubblico Attivo"
   },
   {
-    "paese": "Globale (Feed Trovit)",
+    "paese": "Globale",
     "nome": "Listanza Global",
     "url": "https://international.listanza.com/it-it/su/listing/su_31546",
     "tipo": "Profilo Pubblico Agenzia"

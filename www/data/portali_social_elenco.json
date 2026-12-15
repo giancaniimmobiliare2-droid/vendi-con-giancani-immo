@@ -1,0 +1,535 @@
+{
+  "socials": [
+    {
+      "id": "sito",
+      "nome": "Sito Ufficiale Immobiliare Giancani",
+      "categoria": "Sito Web",
+      "paese": "Italia",
+      "stato": "Ufficiale",
+      "url": "https://www.immobiliaregiancani.it/",
+      "domain": "www.immobiliaregiancani.it",
+      "icon": "sito"
+    },
+    {
+      "id": "facebook",
+      "nome": "Facebook Immobiliare Giancani",
+      "categoria": "Social",
+      "paese": "Social Ufficiale",
+      "stato": "Stories & Pagina",
+      "url": "https://www.facebook.com/stories/234931856561526",
+      "domain": "www.facebook.com",
+      "icon": "facebook"
+    },
+    {
+      "id": "instagram",
+      "nome": "Instagram @giancani_immobiliare",
+      "categoria": "Social",
+      "paese": "Social Ufficiale",
+      "stato": "Stories & Post",
+      "url": "https://www.instagram.com/giancani_immobiliare/",
+      "domain": "www.instagram.com",
+      "icon": "instagram"
+    },
+    {
+      "id": "threads",
+      "nome": "Threads @giancani_immobiliare",
+      "categoria": "Social",
+      "paese": "Social Ufficiale",
+      "stato": "Canale Attivo",
+      "url": "https://www.threads.net/@giancani_immobiliare",
+      "domain": "www.threads.net",
+      "icon": "threads"
+    },
+    {
+      "id": "youtube",
+      "nome": "YouTube @immobiliaregiancani761",
+      "categoria": "Social",
+      "paese": "Social Ufficiale",
+      "stato": "Shorts & Dirette",
+      "url": "https://www.youtube.com/@immobiliaregiancani761/shorts",
+      "domain": "www.youtube.com",
+      "icon": "youtube"
+    },
+    {
+      "id": "tiktok",
+      "nome": "TikTok @immobiliare_giancani",
+      "categoria": "Social",
+      "paese": "Social Ufficiale",
+      "stato": "Video & Storie",
+      "url": "https://www.tiktok.com/@immobiliare_giancani",
+      "domain": "www.tiktok.com",
+      "icon": "tiktok"
+    }
+  ],
+  "portali": [
+    {
+      "id": "google_maps",
+      "nome": "Google Maps / Google Business",
+      "categoria": "Italia",
+      "paese": "Italia (Google)",
+      "stato": "Verificato",
+      "url": "https://www.google.com/maps/place//data=!4m2!3m1!1s0x131084f55a1e2815:0x18e8b3b06ffc5274?sa=X&ved=1t:8290&hl=it&ictx=111",
+      "domain": "maps.google.com",
+      "icon": "google"
+    },
+    {
+      "id": "onora",
+      "nome": "Onora Capital",
+      "categoria": "Europa",
+      "paese": "Paesi Bassi / Europa",
+      "stato": "LIVE",
+      "url": "https://onoracapital.com/developers/a4cc34e3-fb2e-4b5a-a03b-ce8273c1a42f",
+      "domain": "onoracapital.com"
+    },
+    {
+      "id": "immokv",
+      "nome": "ImmoKV.de",
+      "categoria": "Europa",
+      "paese": "Germania",
+      "stato": "LIVE",
+      "url": "https://www.immokv.de/makler/immobilienanbieter-900531",
+      "domain": "www.immokv.de"
+    },
+    {
+      "id": "propertylist",
+      "nome": "PropertyList.es",
+      "categoria": "Europa",
+      "paese": "Spagna / Rete MLS",
+      "stato": "LIVE",
+      "url": "https://immobiliare-giancani.estate-agency.co/",
+      "domain": "propertylist.es"
+    },
+    {
+      "id": "globimmo_it",
+      "nome": "Globimmo Italia",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://www.globimmo.net/it/agency/1171176/search",
+      "domain": "www.globimmo.net"
+    },
+    {
+      "id": "agentiz_it",
+      "nome": "Agentiz Italia",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://it.agentiz.com/it/u/wd5m",
+      "domain": "it.agentiz.com"
+    },
+    {
+      "id": "listanza",
+      "nome": "Listanza Global",
+      "categoria": "Mondo",
+      "paese": "Stati Uniti & Globale",
+      "stato": "Attivo",
+      "url": "https://international.listanza.com/it-it/su/listing/su_31546",
+      "domain": "international.listanza.com"
+    },
+    {
+      "id": "offrocasa.com",
+      "nome": "OffroCasa.com",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://www.offrocasa.com",
+      "domain": "www.offrocasa.com"
+    },
+    {
+      "id": "bancadellecase.it",
+      "nome": "BancaDelleCase.it",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://www.bancadellecase.it",
+      "domain": "www.bancadellecase.it"
+    },
+    {
+      "id": "caasa.it",
+      "nome": "Caasa.it",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://www.caasa.it",
+      "domain": "www.caasa.it"
+    },
+    {
+      "id": "pcase.it",
+      "nome": "PCase.it",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "In Valutazione",
+      "url": "https://www.pcase.it/",
+      "domain": "www.pcase.it"
+    },
+    {
+      "id": "realigro_italia",
+      "nome": "Realigro Italia",
+      "categoria": "Italia",
+      "paese": "Italia",
+      "stato": "Attivo",
+      "url": "https://www.realigro.it/",
+      "domain": "www.realigro.it"
+    },
+    {
+      "id": "freemls.es",
+      "nome": "FreeMLS.es",
+      "categoria": "Europa",
+      "paese": "Spagna",
+      "stato": "Attivo",
+      "url": "https://www.freemls.es/members/",
+      "domain": "www.freemls.es"
+    },
+    {
+      "id": "arkadia_españa",
+      "nome": "ArKadia España",
+      "categoria": "Europa",
+      "paese": "Spagna",
+      "stato": "Attivo",
+      "url": "https://www.arkadia.com/es-es/",
+      "domain": "www.arkadia.com"
+    },
+    {
+      "id": "agentiz_portugal",
+      "nome": "Agentiz Portugal",
+      "categoria": "Europa",
+      "paese": "Portogallo",
+      "stato": "Attivo",
+      "url": "https://agentiz.pt/pt/u/wd5m",
+      "domain": "agentiz.pt"
+    },
+    {
+      "id": "waa2_portugal",
+      "nome": "Waa2 Portugal",
+      "categoria": "Europa",
+      "paese": "Portogallo",
+      "stato": "Attivo",
+      "url": "https://www.waa2.pt/",
+      "domain": "www.waa2.pt"
+    },
+    {
+      "id": "agentiz_france",
+      "nome": "Agentiz France",
+      "categoria": "Europa",
+      "paese": "Francia",
+      "stato": "In Revisione",
+      "url": "https://agentiz.fr/fr/u/wd5m",
+      "domain": "agentiz.fr"
+    },
+    {
+      "id": "agentiz_deutschland",
+      "nome": "Agentiz Deutschland",
+      "categoria": "Europa",
+      "paese": "Germania",
+      "stato": "In Revisione",
+      "url": "https://agentiz.de/de/u/wd5m",
+      "domain": "agentiz.de"
+    },
+    {
+      "id": "bluehomes",
+      "nome": "blueHOMES",
+      "categoria": "Europa",
+      "paese": "Germania",
+      "stato": "Attivo",
+      "url": "https://www.bluehomes.com/",
+      "domain": "www.bluehomes.com"
+    },
+    {
+      "id": "agentiz_uk",
+      "nome": "Agentiz UK",
+      "categoria": "Europa",
+      "paese": "Regno Unito",
+      "stato": "In Revisione",
+      "url": "https://agentiz.co.uk/en/u/wd5m",
+      "domain": "agentiz.co.uk"
+    },
+    {
+      "id": "agentiz_svizzera",
+      "nome": "Agentiz Svizzera",
+      "categoria": "Europa",
+      "paese": "Svizzera",
+      "stato": "In Revisione",
+      "url": "https://agentiz.ch/de/u/wd5m",
+      "domain": "agentiz.ch"
+    },
+    {
+      "id": "agentiz_china",
+      "nome": "Agentiz China",
+      "categoria": "Mondo",
+      "paese": "Cina",
+      "stato": "In Revisione",
+      "url": "https://cn.agentiz.com/zh/u/wd5m",
+      "domain": "cn.agentiz.com"
+    },
+    {
+      "id": "agentiz_österreich",
+      "nome": "Agentiz Österreich",
+      "categoria": "Europa",
+      "paese": "Austria",
+      "stato": "In Revisione",
+      "url": "https://at.agentiz.com/de/u/wd5m",
+      "domain": "at.agentiz.com"
+    },
+    {
+      "id": "agentiz_belgique_/_belgië",
+      "nome": "Agentiz Belgique / België",
+      "categoria": "Europa",
+      "paese": "Belgio",
+      "stato": "In Revisione",
+      "url": "https://be.agentiz.com/fr/u/wd5m",
+      "domain": "be.agentiz.com"
+    },
+    {
+      "id": "agentiz_polska",
+      "nome": "Agentiz Polska",
+      "categoria": "Europa",
+      "paese": "Polonia",
+      "stato": "In Revisione",
+      "url": "https://pl.agentiz.com/pl/u/wd5m",
+      "domain": "pl.agentiz.com"
+    },
+    {
+      "id": "agentiz_greece",
+      "nome": "Agentiz Greece",
+      "categoria": "Europa",
+      "paese": "Grecia",
+      "stato": "In Revisione",
+      "url": "https://gr.agentiz.com/en/u/wd5m",
+      "domain": "gr.agentiz.com"
+    },
+    {
+      "id": "agentiz_ireland",
+      "nome": "Agentiz Ireland",
+      "categoria": "Europa",
+      "paese": "Irlanda",
+      "stato": "In Revisione",
+      "url": "https://ie.agentiz.com/en/u/wd5m",
+      "domain": "ie.agentiz.com"
+    },
+    {
+      "id": "agentiz_sverige",
+      "nome": "Agentiz Sverige",
+      "categoria": "Europa",
+      "paese": "Svezia",
+      "stato": "In Revisione",
+      "url": "https://se.agentiz.com/en/u/wd5m",
+      "domain": "se.agentiz.com"
+    },
+    {
+      "id": "agentiz_danmark",
+      "nome": "Agentiz Danmark",
+      "categoria": "Europa",
+      "paese": "Danimarca",
+      "stato": "In Revisione",
+      "url": "https://dk.agentiz.com/da/u/wd5m",
+      "domain": "dk.agentiz.com"
+    },
+    {
+      "id": "agentiz_canada",
+      "nome": "Agentiz Canada",
+      "categoria": "Mondo",
+      "paese": "Canada",
+      "stato": "In Revisione",
+      "url": "https://ca.agentiz.com/en/u/wd5m",
+      "domain": "ca.agentiz.com"
+    },
+    {
+      "id": "agentiz_australia",
+      "nome": "Agentiz Australia",
+      "categoria": "Mondo",
+      "paese": "Australia",
+      "stato": "In Revisione",
+      "url": "https://au.agentiz.com/en/u/wd5m",
+      "domain": "au.agentiz.com"
+    },
+    {
+      "id": "agentiz_uae",
+      "nome": "Agentiz UAE",
+      "categoria": "Mondo",
+      "paese": "Emirati Arabi Uniti",
+      "stato": "In Revisione",
+      "url": "https://ae.agentiz.com/ar/u/wd5m",
+      "domain": "ae.agentiz.com"
+    },
+    {
+      "id": "agentiz_brasil",
+      "nome": "Agentiz Brasil",
+      "categoria": "Mondo",
+      "paese": "Brasile",
+      "stato": "In Revisione",
+      "url": "https://br.agentiz.com/pt/u/wd5m",
+      "domain": "br.agentiz.com"
+    },
+    {
+      "id": "agentiz",
+      "nome": "Agentiz Russia",
+      "categoria": "Mondo",
+      "paese": "Russia",
+      "stato": "In Revisione",
+      "url": "https://www.agentiz.com/ru/overview",
+      "domain": "www.agentiz.com"
+    },
+    {
+      "id": "globimmo",
+      "nome": "Globimmo Russia",
+      "categoria": "Mondo",
+      "paese": "Russia",
+      "stato": "Attivo",
+      "url": "https://www.globimmo.net/ru/",
+      "domain": "www.globimmo.net"
+    },
+    {
+      "id": "arkadia",
+      "nome": "ArKadia Russia",
+      "categoria": "Mondo",
+      "paese": "Russia",
+      "stato": "Attivo",
+      "url": "https://www.arkadia.com/ru-ru/",
+      "domain": "www.arkadia.com"
+    },
+    {
+      "id": "agentiz_norge",
+      "nome": "Agentiz Norge",
+      "categoria": "Europa",
+      "paese": "Norvegia",
+      "stato": "In Revisione",
+      "url": "https://no.agentiz.com/en/u/wd5m",
+      "domain": "no.agentiz.com"
+    },
+    {
+      "id": "agentiz_finland",
+      "nome": "Agentiz Finland",
+      "categoria": "Europa",
+      "paese": "Finlandia",
+      "stato": "In Revisione",
+      "url": "https://fi.agentiz.com/en/u/wd5m",
+      "domain": "fi.agentiz.com"
+    },
+    {
+      "id": "agentiz_česko",
+      "nome": "Agentiz Česko",
+      "categoria": "Europa",
+      "paese": "Repubblica Ceca",
+      "stato": "In Revisione",
+      "url": "https://cz.agentiz.com/cs/u/wd5m",
+      "domain": "cz.agentiz.com"
+    },
+    {
+      "id": "agentiz_magyarország",
+      "nome": "Agentiz Magyarország",
+      "categoria": "Europa",
+      "paese": "Ungheria",
+      "stato": "In Revisione",
+      "url": "https://hu.agentiz.com/hu/u/wd5m",
+      "domain": "hu.agentiz.com"
+    },
+    {
+      "id": "agentiz_românia",
+      "nome": "Agentiz România",
+      "categoria": "Europa",
+      "paese": "Romania",
+      "stato": "In Revisione",
+      "url": "https://ro.agentiz.com/en/u/wd5m",
+      "domain": "ro.agentiz.com"
+    },
+    {
+      "id": "agentiz_bulgaria",
+      "nome": "Agentiz Bulgaria",
+      "categoria": "Europa",
+      "paese": "Bulgaria",
+      "stato": "In Revisione",
+      "url": "https://bg.agentiz.com/bg/u/wd5m",
+      "domain": "bg.agentiz.com"
+    },
+    {
+      "id": "agentiz_hrvatska",
+      "nome": "Agentiz Hrvatska",
+      "categoria": "Europa",
+      "paese": "Croazia",
+      "stato": "In Revisione",
+      "url": "https://hr.agentiz.com/hr/u/wd5m",
+      "domain": "hr.agentiz.com"
+    },
+    {
+      "id": "agentiz_slovensko",
+      "nome": "Agentiz Slovensko",
+      "categoria": "Europa",
+      "paese": "Slovacchia",
+      "stato": "In Revisione",
+      "url": "https://sk.agentiz.com/sk/u/wd5m",
+      "domain": "sk.agentiz.com"
+    },
+    {
+      "id": "agentiz_malta",
+      "nome": "Agentiz Malta",
+      "categoria": "Europa",
+      "paese": "Malta",
+      "stato": "In Revisione",
+      "url": "https://mt.agentiz.com/mt/u/wd5m",
+      "domain": "mt.agentiz.com"
+    },
+    {
+      "id": "agentiz_cyprus",
+      "nome": "Agentiz Cyprus",
+      "categoria": "Europa",
+      "paese": "Cipro",
+      "stato": "In Revisione",
+      "url": "https://cy.agentiz.com/en/u/wd5m",
+      "domain": "cy.agentiz.com"
+    },
+    {
+      "id": "agentiz_luxembourg",
+      "nome": "Agentiz Luxembourg",
+      "categoria": "Europa",
+      "paese": "Lussemburgo",
+      "stato": "In Revisione",
+      "url": "https://lu.agentiz.com/fr/u/wd5m",
+      "domain": "lu.agentiz.com"
+    },
+    {
+      "id": "agentiz_slovenija",
+      "nome": "Agentiz Slovenija",
+      "categoria": "Europa",
+      "paese": "Slovenia",
+      "stato": "In Revisione",
+      "url": "https://si.agentiz.com/en/u/wd5m",
+      "domain": "si.agentiz.com"
+    },
+    {
+      "id": "agentiz_estonia",
+      "nome": "Agentiz Estonia",
+      "categoria": "Europa",
+      "paese": "Estonia",
+      "stato": "In Revisione",
+      "url": "https://ee.agentiz.com/en/u/wd5m",
+      "domain": "ee.agentiz.com"
+    },
+    {
+      "id": "agentiz_latvia",
+      "nome": "Agentiz Latvia",
+      "categoria": "Europa",
+      "paese": "Lettonia",
+      "stato": "In Revisione",
+      "url": "https://lv.agentiz.com/en/u/wd5m",
+      "domain": "lv.agentiz.com"
+    },
+    {
+      "id": "agentiz_lithuania",
+      "nome": "Agentiz Lithuania",
+      "categoria": "Europa",
+      "paese": "Lituania",
+      "stato": "In Revisione",
+      "url": "https://lt.agentiz.com/en/u/wd5m",
+      "domain": "lt.agentiz.com"
+    },
+    {
+      "id": "agentiz_türkiye",
+      "nome": "Agentiz Türkiye",
+      "categoria": "Mondo",
+      "paese": "Turchia",
+      "stato": "In Revisione",
+      "url": "https://tr.agentiz.com/tr/u/wd5m",
+      "domain": "tr.agentiz.com"
+    }
+  ]
+}
