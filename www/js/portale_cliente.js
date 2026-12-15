@@ -641,6 +641,9 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   vpEditorState.customDesc = imm.descrizioneAi || '';
   vpUpdateDescPreviewUi();
   vpStartAiDescTimer(data.aiDescCooldown);
+  if (typeof window.vpRenderYouTubeWindow === 'function') {
+    window.vpRenderYouTubeWindow(data.youtubeVideos || [], imm);
+  }
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
   vpRenderPortaliAndCounter(imm);
