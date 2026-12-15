@@ -328,33 +328,27 @@ function vpStartTimer(cooldown) {
 
   function tick() {
     const left = vpNextAllowedMs ? Math.max(0, vpNextAllowedMs - Date.now()) : 0;
-    if (left > 0) {
-      if (banner) {
-        banner.className = 'vp-cooldown-banner locked';
-        banner.textContent = `⏳ Pausa 4 ore attiva — Prossima storia tra ${vpFormatCountdown(left)}`;
-      }
-      if (btn) {
-        btn.disabled = true;
-        btn.style.opacity = '0.55';
-      }
-    } else {
-      if (banner) {
-        banner.className = 'vp-cooldown-banner';
-        banner.textContent = '🟢 Puoi pubblicare ora 1 storia su Facebook, Instagram e Threads!';
-      }
-      if (btn) {
-        btn.disabled = false;
-        btn.style.opacity = '1';
-      }
-      if (vpCooldownInterval) {
-        clearInterval(vpCooldownInterval);
-        vpCooldownInterval = null;
-      }
+    if (banner && typeof window.vpRenderCooldownDoctor === 'function') {
+      window.vpRenderCooldownDoctor(banner, left, vpNextAllowedMs, vpFormatCountdown);
+    } else if (banner) {
+      banner.className = left > 0 ? 'vp-cooldown-banner locked' : 'vp-cooldown-banner';
+      banner.textContent = left > 0 ? `⏳ Pausa 4 ore — Prossima storia tra ${vpFormatCountdown(left)}` : '🟢 Puoi pubblicare ora 1 storia!';
+    }
+    if (btn) {
+      btn.disabled = left > 0;
+      btn.style.opacity = left > 0 ? '0.55' : '1';
+    }
+    if (left <= 0 && vpCooldownInterval) {
+      clearInterval(vpCooldownInterval);
+      vpCooldownInterval = null;
     }
   }
 
   tick();
   if (rem > 0) {
+    if (typeof window.vpScheduleCooldownNotifications === 'function') {
+      window.vpScheduleCooldownNotifications(vpNextAllowedMs);
+    }
     vpCooldownInterval = setInterval(tick, 1000);
   }
 }
@@ -566,11 +560,11 @@ function vpShowCelebration(res) {
   const links = (res && res.links) || {};
   if (linksBox) {
     linksBox.innerHTML =
-      `<a href="${vpEscape(links.facebook || 'https://www.facebook.com/stories/234931856561526')}" target="_blank" rel="noopener">📘 Vedi Facebook Story</a>` +
-      `<a href="${vpEscape(links.instagram || 'https://www.instagram.com/giancani_immobiliare/')}" target="_blank" rel="noopener">📸 Vedi Instagram Story</a>` +
-      `<a href="${vpEscape(links.threads || 'https://www.threads.net/@giancani_immobiliare')}" target="_blank" rel="noopener">🧵 Vedi Post Threads</a>` +
-      (links.image ? `<a href="${vpEscape(links.image)}" target="_blank" rel="noopener">🖼️ Grafica 9:16 Creata</a>` : '') +
-      `<a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener">🏠 Sito Agenzia</a>`;
+      `<a href="${vpEscape(links.facebook || 'https://www.facebook.com/immobiliaregiancani.it')}" onclick="return vpOpenInAppBrowser(this.href, 'Facebook Immobiliare Giancani')">📘 Vedi Facebook</a>` +
+      `<a href="${vpEscape(links.instagram || 'https://www.instagram.com/giancani_immobiliare/')}" onclick="return vpOpenInAppBrowser(this.href, 'Instagram @giancani_immobiliare')">📸 Vedi Instagram</a>` +
+      `<a href="${vpEscape(links.threads || 'https://www.threads.com/@giancani_immobiliare')}" onclick="return vpOpenInAppBrowser(this.href, 'Threads @giancani_immobiliare')">🧵 Vedi Threads</a>` +
+      `<a href="https://m.me/immobiliaregiancani.it" onclick="return vpOpenInAppBrowser(this.href, 'Messenger Immobiliare Giancani')">💬 Messenger</a>` +
+      `<a href="https://www.immobiliaregiancani.it" onclick="return vpOpenInAppBrowser(this.href, 'Sito Immobiliare Giancani')">🏠 Sito Agenzia</a>`;
   }
 
   card.style.display = 'block';
@@ -636,18 +630,11 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
       `<div style="margin-top:6px;"><strong>📝 Descrizione Immobile:</strong><br>${vpEscape(imm.descrizioneF || 'Immobile selezionato — Immobiliare Giancani')}</div>`;
   }
 
-  const folderBar = document.getElementById('vpFolderBar');
-  const folderBtn = document.getElementById('vpBtnOpenFolder');
   const mediaBadge = document.getElementById('vpMediaCountBadge');
   const mediaLen = (data.mediaList || []).length;
   if (mediaBadge) mediaBadge.textContent = `${mediaLen} file`;
-  if (folderBar && folderBtn) {
-    if (imm.folderUrl) {
-      folderBtn.href = imm.folderUrl;
-      folderBar.style.display = 'block';
-    } else {
-      folderBar.style.display = 'none';
-    }
+  if (typeof vpUpdatePendingMediaNotice === 'function') {
+    vpUpdatePendingMediaNotice(Number(data.pendingMediaCount || 0));
   }
 
   vpPopulateStylesSelect();
@@ -1164,17 +1151,36 @@ function vpDrawStoryCanvas(imgSrc) {
   logoImg.src = './assets/logo_giancani.png';
 }
 
+function vpUpdatePendingMediaNotice(cnt) {
+  const box = document.getElementById('vpPendingMediaNotice');
+  if (!box) return;
+  if (cnt > 0) {
+    box.style.display = 'block';
+    box.textContent = `⏳ Hai ${cnt} ${cnt === 1 ? 'foto/video' : 'foto/video'} inviati in attesa di approvazione da Immobiliare Giancani.`;
+  } else {
+    box.style.display = 'none';
+  }
+}
+
 function vpUploadMedia(inputEl) {
   if (!vpSession || !inputEl || !inputEl.files || !inputEl.files[0]) return;
   const file = inputEl.files[0];
+  const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/quicktime', 'video/webm'];
+  const extOk = /\.(jpe?g|png|webp|gif|mp4|mov|webm)$/i.test(file.name || '');
+  if ((file.type && !allowed.includes(file.type.toLowerCase())) && !extOk) {
+    mostraToast('Formato non consentito: invia solo foto (JPG/PNG/WEBP) o video (MP4/MOV).');
+    inputEl.value = '';
+    return;
+  }
   if (file.size > 14 * 1024 * 1024) {
     mostraToast('File troppo grande (max 14 MB)');
+    inputEl.value = '';
     return;
   }
 
   const reader = new FileReader();
   reader.onload = async () => {
-    mostraToast('Caricamento su Drive immobile...');
+    mostraToast('Invio sicuro in attesa di approvazione...');
     try {
       const res = await vpPostApi({
         action: 'venditore_carica_media',
@@ -1186,16 +1192,22 @@ function vpUploadMedia(inputEl) {
         mimeType: file.type || 'image/jpeg',
         base64Data: reader.result
       });
-      if (res && res.ok && res.mediaItem) {
-        vpSession.data.mediaList.unshift(res.mediaItem);
-        vpRenderMediaGrid();
-        if (res.mediaItem.type === 'image') vpSelectPhoto(0);
-        mostraToast('Media caricato nel tuo immobile!');
+      if (res && res.ok) {
+        if (res.pending) {
+          vpSession.data.pendingMediaCount = Number(vpSession.data.pendingMediaCount || 0) + 1;
+          vpUpdatePendingMediaNotice(vpSession.data.pendingMediaCount);
+          mostraToast('✅ Ricevuto! Sarà pubblicato dopo l\'approvazione dell\'agenzia.');
+        } else if (res.mediaItem) {
+          vpSession.data.mediaList.unshift(res.mediaItem);
+          vpRenderMediaGrid();
+          if (res.mediaItem.type === 'image') vpSelectPhoto(0);
+          mostraToast('Media caricato nel tuo immobile!');
+        }
       } else {
-        mostraToast((res && res.error) || 'Errore caricamento');
+        mostraToast((res && res.error) || 'Errore invio file');
       }
     } catch (e) {
-      mostraToast('Errore upload: ' + e.message);
+      mostraToast('Errore invio: ' + e.message);
     } finally {
       inputEl.value = '';
     }

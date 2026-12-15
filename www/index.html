@@ -98,7 +98,7 @@
             </div>
           </div>
           <div id="vpImmobileInfo" class="vp-info-box"></div>
-          <div id="vpCooldownBanner" class="vp-cooldown-banner">⏳ Verifica stato pubblicazione...</div>
+          <div id="vpCooldownBanner" class="vp-cooldown-slot">⏳ Verifica stato pubblicazione...</div>
         </div>
 
         <div class="card-kpi">
@@ -106,13 +106,11 @@
             <h3>🖼️ Foto &amp; Video del Tuo Immobile <span id="vpMediaCountBadge" class="progress-pill">0</span></h3>
             <label class="btn-sm" style="cursor:pointer;">
               📎 Allega Foto/Video
-              <input type="file" id="vpUploadInput" accept="image/*,video/*" style="display:none;" onchange="vpUploadMedia(this)">
+              <input type="file" id="vpUploadInput" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,video/webm" style="display:none;" onchange="vpUploadMedia(this)">
             </label>
           </div>
-          <div id="vpFolderBar" style="display:none; margin-bottom:8px;">
-            <a id="vpBtnOpenFolder" href="#" target="_blank" rel="noopener" class="btn-outline" style="width:100%; font-size:13px; padding:9px 12px;">📂 Apri la Tua Cartella Immagini su Drive</a>
-          </div>
-          <p class="muted">Tocca una foto per generare la grafica 9:16 e pubblicarla nelle Storie di Facebook, Instagram e Threads.</p>
+          <div id="vpPendingMediaNotice" class="vp-pending-notice" style="display:none;"></div>
+          <p class="muted">Invia foto o video in sicurezza: verranno aggiunti dopo l'approvazione di Immobiliare Giancani. Tocca una foto approvata per creare la tua storia 9:16.</p>
           <div id="vpMediaGrid" class="vp-media-grid"></div>
         </div>
 
@@ -238,12 +236,11 @@
           <p class="muted">Controlla tutti i canali ufficiali e i portali immobiliari su cui Immobiliare Giancani promuove gli immobili.</p>
 
           <div class="vp-social-strip">
-            <a href="https://www.immobiliaregiancani.it/" onclick="return vpOpenInAppBrowser(this.href, 'Sito Ufficiale Immobiliare Giancani')" class="btn-primary">🏠 Sito Ufficiale Immobiliare Giancani</a>
-            <a href="https://www.facebook.com/stories/234931856561526" onclick="return vpOpenInAppBrowser(this.href, 'Facebook Immobiliare Giancani')" class="btn-outline">📘 Facebook Stories</a>
+            <a href="https://www.immobiliaregiancani.it" onclick="return vpOpenInAppBrowser(this.href, 'Sito Ufficiale Immobiliare Giancani')" class="btn-primary">🏠 Sito Ufficiale</a>
             <a href="https://www.instagram.com/giancani_immobiliare/" onclick="return vpOpenInAppBrowser(this.href, 'Instagram @giancani_immobiliare')" class="btn-outline">📸 Instagram</a>
-            <a href="https://www.threads.net/@giancani_immobiliare" onclick="return vpOpenInAppBrowser(this.href, 'Threads @giancani_immobiliare')" class="btn-outline">🧵 Threads</a>
-            <a href="https://www.youtube.com/@immobiliaregiancani761/shorts" onclick="return vpOpenInAppBrowser(this.href, 'YouTube @immobiliaregiancani761')" class="btn-outline">🎬 YouTube Shorts</a>
-            <a href="https://www.tiktok.com/@immobiliare_giancani" onclick="return vpOpenInAppBrowser(this.href, 'TikTok @immobiliare_giancani')" class="btn-outline">🎵 TikTok</a>
+            <a href="https://www.facebook.com/immobiliaregiancani.it" onclick="return vpOpenInAppBrowser(this.href, 'Facebook Immobiliare Giancani')" class="btn-outline">📘 Facebook</a>
+            <a href="https://m.me/immobiliaregiancani.it" onclick="return vpOpenInAppBrowser(this.href, 'Messenger Immobiliare Giancani')" class="btn-outline">💬 Messenger</a>
+            <a href="https://www.threads.com/@giancani_immobiliare" onclick="return vpOpenInAppBrowser(this.href, 'Threads @giancani_immobiliare')" class="btn-outline">🧵 Threads</a>
           </div>
 
           <div style="margin-top:14px;">
@@ -410,6 +407,7 @@
   <script src="./js/story_styles.js"></script>
   <script src="./js/editor_presets.js"></script>
   <script src="./js/oauth_ui.js"></script>
+  <script src="./js/cooldown_doctor.js"></script>
   <script src="./js/portale_cliente.js"></script>
   <script src="./js/portali_social_directory.js"></script>
   <script src="./js/incarico/incarico_api.js"></script>

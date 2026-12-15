@@ -6,13 +6,19 @@
   "scripts": {
     "test": "echo \"No test specified\" && exit 0"
   },
-  "keywords": ["immobiliare", "giancani", "venditori", "capacitor"],
+  "keywords": [
+    "immobiliare",
+    "giancani",
+    "venditori",
+    "capacitor"
+  ],
   "author": "Immobiliare Giancani",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "@capacitor/android": "^8.6.2",
     "@capacitor/cli": "^8.6.2",
-    "@capacitor/core": "^8.6.2"
+    "@capacitor/core": "^8.6.2",
+    "@capacitor/local-notifications": "^8.3.1"
   }
 }

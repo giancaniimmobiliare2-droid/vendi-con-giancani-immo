@@ -37,6 +37,12 @@
       '<path d="M23.7 14.3a5.5 5.5 0 0 1-3.3-1.1v6.2a5.4 5.4 0 1 1-4.7-5.4v2.8a2.7 2.7 0 1 0 1.9 2.6V8.5h2.8a3.9 3.9 0 0 0 3.3 3.2v2.6z" fill="#FE2C55" transform="translate(0.7,0.5)"/>' +
       '<path d="M23.7 14.3a5.5 5.5 0 0 1-3.3-1.1v6.2a5.4 5.4 0 1 1-4.7-5.4v2.8a2.7 2.7 0 1 0 1.9 2.6V8.5h2.8a3.9 3.9 0 0 0 3.3 3.2v2.6z" fill="#fff"/>' +
       '</svg>',
+    messenger:
+      '<svg viewBox="0 0 36 36" class="vp-brand-logo-svg" aria-hidden="true">' +
+      '<defs><linearGradient id="msG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#00B2FF"/><stop offset="100%" stop-color="#006AFF"/></linearGradient></defs>' +
+      '<rect width="36" height="36" rx="9" fill="url(#msG)"/>' +
+      '<path d="M18 8C12.2 8 7.6 12.2 7.6 17.5c0 3 1.5 5.7 3.9 7.4v3.6l3.5-1.9c.9.3 2 .4 3 .4 5.8 0 10.4-4.2 10.4-9.5S23.8 8 18 8zm1.1 12.8l-2.7-2.8-5.2 2.8 5.7-6.1 2.7 2.8 5.2-2.8-5.7 6.1z" fill="#fff"/>' +
+      '</svg>',
     google:
       '<svg viewBox="0 0 36 36" class="vp-brand-logo-svg" aria-hidden="true">' +
       '<rect width="36" height="36" rx="9" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>' +
@@ -84,6 +90,7 @@
     if (lower.includes('instagram')) return window.vpBrandLogoHtml({ icon: 'instagram' }, sz);
     if (lower.includes('threads')) return window.vpBrandLogoHtml({ icon: 'threads' }, sz);
     if (lower.includes('youtube')) return window.vpBrandLogoHtml({ icon: 'youtube' }, sz);
+    if (lower.includes('messenger')) return window.vpBrandLogoHtml({ icon: 'messenger' }, sz);
     if (lower.includes('tiktok')) return window.vpBrandLogoHtml({ icon: 'tiktok' }, sz);
 
     let dom = item.domain || '';

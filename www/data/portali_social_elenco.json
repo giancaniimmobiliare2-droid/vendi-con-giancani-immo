@@ -6,7 +6,7 @@
       "categoria": "Sito Web",
       "paese": "Italia",
       "stato": "Ufficiale",
-      "url": "https://www.immobiliaregiancani.it/",
+      "url": "https://www.immobiliaregiancani.it",
       "domain": "www.immobiliaregiancani.it",
       "icon": "sito"
     },
@@ -15,8 +15,8 @@
       "nome": "Facebook Immobiliare Giancani",
       "categoria": "Social",
       "paese": "Social Ufficiale",
-      "stato": "Stories & Pagina",
-      "url": "https://www.facebook.com/stories/234931856561526",
+      "stato": "Pagina Ufficiale",
+      "url": "https://www.facebook.com/immobiliaregiancani.it",
       "domain": "www.facebook.com",
       "icon": "facebook"
     },
@@ -25,10 +25,20 @@
       "nome": "Instagram @giancani_immobiliare",
       "categoria": "Social",
       "paese": "Social Ufficiale",
-      "stato": "Stories & Post",
+      "stato": "Profilo Ufficiale",
       "url": "https://www.instagram.com/giancani_immobiliare/",
       "domain": "www.instagram.com",
       "icon": "instagram"
+    },
+    {
+      "id": "messenger",
+      "nome": "Messenger Immobiliare Giancani",
+      "categoria": "Social",
+      "paese": "Chat Diretta",
+      "stato": "Scrivici Ora",
+      "url": "https://m.me/immobiliaregiancani.it",
+      "domain": "m.me",
+      "icon": "messenger"
     },
     {
       "id": "threads",
@@ -36,8 +46,8 @@
       "categoria": "Social",
       "paese": "Social Ufficiale",
       "stato": "Canale Attivo",
-      "url": "https://www.threads.net/@giancani_immobiliare",
-      "domain": "www.threads.net",
+      "url": "https://www.threads.com/@giancani_immobiliare",
+      "domain": "www.threads.com",
       "icon": "threads"
     },
     {
