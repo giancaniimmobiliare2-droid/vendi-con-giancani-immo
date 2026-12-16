@@ -570,6 +570,9 @@ function vpShowCelebration(res) {
   card.style.display = 'block';
   card.scrollIntoView({ behavior: 'smooth', block: 'center' });
   if (typeof vpStartFireworks === 'function') vpStartFireworks('vpCelebCanvas');
+  if (res && res.socialPublications && typeof window.vpRenderSocialPublications === 'function') {
+    window.vpRenderSocialPublications(res.socialPublications, (vpSession && vpSession.data && vpSession.data.immobile) || {});
+  }
   const chosenTrack = vpGetSelectedMusic();
   const edAudio = document.getElementById('vpEditorAudio');
   if (chosenTrack && edAudio) {
@@ -646,6 +649,9 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
   }
   if (typeof window.vpRenderVisiteFisiche === 'function') {
     window.vpRenderVisiteFisiche(data.physicalVisits || {}, imm);
+  }
+  if (typeof window.vpRenderSocialPublications === 'function') {
+    window.vpRenderSocialPublications(data.socialPublications || {}, imm);
   }
   vpRenderMediaGrid();
   vpStartTimer(data.cooldown);
