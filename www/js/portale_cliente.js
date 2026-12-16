@@ -593,6 +593,8 @@ function vpApplySessionUI(data, creds, forceOpenProperty) {
     sessionToken: data.sessionToken || (vpSession && vpSession.sessionToken) || '',
     data: data
   };
+  window.vpSession = vpSession;
+  if (typeof window.incRefreshHub === 'function') { try { window.incRefreshHub(); } catch (_) {} }
   if (vpSession.password) {
     localStorage.setItem(VP_SESSION_KEY, JSON.stringify({ username: vpSession.username, password: vpSession.password }));
   }
@@ -807,6 +809,7 @@ async function vpLogin() {
 
 function vpLogout() {
   vpSession = null;
+  window.vpSession = null;
   vpSelectedPhoto = null;
   vpSelectedDataUrl = '';
   localStorage.removeItem(VP_SESSION_KEY);

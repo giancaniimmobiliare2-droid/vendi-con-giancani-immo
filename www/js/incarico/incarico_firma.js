@@ -20,7 +20,7 @@
           <button type="button" id="inc_btnCaricaBozza" class="inc-btn-sec" onclick="incMostraBozzeLocali()">📂 Riprendi Bozza</button>
         </div>
         <div class="inc-nav">
-          <button type="button" class="inc-btn-sec" onclick="incGoStep(4)">← Indietro</button>
+          <button type="button" class="inc-btn-sec" onclick="incGoStep(3)">← Indietro</button>
           <button type="button" id="inc_btnToSubmit" class="inc-btn" onclick="incGoStep(6)">Avanti → Riepilogo &amp; Invia</button>
         </div>
       </div>`;
@@ -134,6 +134,31 @@
         if (typeof mostraToast === 'function') mostraToast('Bozza salvata sul cloud e su telefono');
       } catch (e) { if (typeof mostraToast === 'function') mostraToast('Bozza salvata in locale'); }
     }
+  };
+
+  window.incCaricaDatiNellEditor = function (incRec) {
+    if (!incRec || typeof incRec !== 'object') return;
+    const d = incRec.dati || {};
+    window.incState.idIncarico = incRec.idIncarico || null;
+    window.incState.origine = incRec.origine || 'CLIENTE';
+    window.incState.statoWorkflow = incRec.stato || '';
+    window.incState.firme = {};
+    ['agente','luogoFirma','dataIncarico','tipoIncarico','tipoImmobile','affittato','indirizzo','superficie','urbanisticaCatastale','condizioniCondominiali','classeEnergeticaApe','mutuoResiduo','dataRogitoPrevista','prezzoVendita','prezzoMinimo','durataMesi','noteLibere','catasto_tipo','tipoFirma'].forEach((k) => sv('inc_' + k, d[k]));
+    if (typeof window.incAggiornaCalcoloProvv === 'function') window.incAggiornaCalcoloProvv();
+    if (Array.isArray(d.venditori) && d.venditori.length && typeof window.incAggiungiVenditore === 'function') {
+      const lv = document.getElementById('inc_listaVenditori'); if (lv) lv.innerHTML = '';
+      d.venditori.forEach((v) => window.incAggiungiVenditore(v));
+    }
+    if (Array.isArray(d.catasto) && d.catasto.length && typeof window.incAggiungiRigaCatasto === 'function') {
+      const lc = document.getElementById('inc_listaCatasto'); if (lc) lc.innerHTML = '';
+      d.catasto.forEach((c) => window.incAggiungiRigaCatasto(c));
+    }
+    const isLocked = incRec.origine === 'AGENTE';
+    document.querySelectorAll('#incStep1Body input, #incStep1Body select, #incStep1Body textarea, #incStep2Body input, #incStep2Body select, #incStep2Body textarea').forEach((el) => {
+      el.disabled = isLocked;
+    });
+    const lockMsg = document.getElementById('inc_lockAgentBanner');
+    if (lockMsg) lockMsg.style.display = isLocked ? 'block' : 'none';
   };
 
   window.incMostraBozzeLocali = function () {
