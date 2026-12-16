@@ -9,7 +9,7 @@
         username: window.vpSession.username || '',
         password: window.vpSession.password || '',
         sessionToken: window.vpSession.sessionToken || '',
-        idImmobile: imm.idImmobile || ''
+        idImmobile: imm.id || imm.idImmobile || ''
       };
     }
     try {
