@@ -63,7 +63,8 @@
       return;
     }
     let tipo, imp;
-    if (p <= 65000) { tipo = 'Compenso Fisso'; imp = 2000; } else { tipo = '3% sul prezzo'; imp = Math.round(p * 0.03 * 100) / 100; }
+    const provv3 = Math.round(p * 0.03 * 100) / 100;
+    if (provv3 <= 2500) { tipo = 'Minimo Garantito'; imp = 2500; } else { tipo = '3% sul prezzo'; imp = provv3; }
     const iva = Math.round(imp * 0.22 * 100) / 100;
     const tot = Math.round((imp + iva) * 100) / 100;
     t.textContent = tipo;

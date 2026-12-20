@@ -54,6 +54,7 @@
           <div class="inc-badge-stato">${esc(statoLabel(it.stato))} • Firme: ${fs.firmati}/${fs.totale}</div>
           ${it.noteVerifica ? `<div class="inc-note-ag">📌 Nota Agente: ${esc(it.noteVerifica)}</div>` : ''}
           <button type="button" class="inc-btn-sm" onclick="incApriPraticaHub('${esc(it.idIncarico)}')">👁️ Visiona Tutto &amp; Firma</button>
+          <button type="button" class="inc-btn-sec" style="padding:6px 10px;font-size:11.5px;margin-top:4px;margin-left:4px;" onclick="incInviaLinkCoOwnerHub('${esc(it.idIncarico)}')">📲 Invia Link Firma WhatsApp</button>
         </div>`;
       });
       html += '</div>';
@@ -67,6 +68,7 @@
           <div><strong>${esc(it.tipologia)} — ${esc(it.viaIndirizzo)}</strong> (€ ${esc(it.prezzo)})</div>
           <div class="inc-badge-stato">${esc(statoLabel(it.stato))} • Firme: ${fs.firmati}/${fs.totale}</div>
           <button type="button" class="inc-btn-sec" style="padding:6px 10px;font-size:11.5px;margin-top:4px;" onclick="incApriPraticaHub('${esc(it.idIncarico)}')">✍️ Apri / Aggiungi Firma Comproprietario</button>
+          <button type="button" class="inc-btn-sec" style="padding:6px 10px;font-size:11.5px;margin-top:4px;margin-left:4px;" onclick="incInviaLinkCoOwnerHub('${esc(it.idIncarico)}')">📲 Link Firma WhatsApp</button>
         </div>`;
       });
       html += '</div>';
@@ -87,6 +89,39 @@
     html += '<button type="button" class="inc-btn-sec" style="width:100%;margin-top:8px;" onclick="incNuovoIncarico()">➕ 2️⃣ Prepara Nuovo Incarico per Verifica Agente</button></div>';
     box.innerHTML = html;
   }
+
+  window.incInviaLinkCoOwnerHub = async function (idIncarico) {
+    const sess = getAuthSession();
+    if (!sess || typeof VP_API_URL === 'undefined') return alert('Effettua prima il login.');
+    try {
+      const resp = await fetch(VP_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          action: 'venditore_incarico_invia_link_co',
+          username: sess.username,
+          password: sess.password,
+          sessionToken: sess.sessionToken,
+          idImmobile: sess.idImmobile,
+          idIncarico: idIncarico
+        })
+      });
+      const data = await resp.json();
+      if (!data || !data.ok || !Array.isArray(data.links) || !data.links.length) {
+        return alert((data && data.error) || 'Nessun link disponibile.');
+      }
+      if (data.links.length === 1) {
+        window.open(data.links[0].waUrl, '_blank', 'noopener');
+        return;
+      }
+      const scelta = prompt('Quale comproprietario vuoi invitare su WhatsApp?\n' + data.links.map((l, idx) => `${idx + 1}) ${l.nome}`).join('\n'), '1');
+      const ix = (parseInt(scelta, 10) || 1) - 1;
+      const picked = data.links[ix] || data.links[0];
+      if (picked && picked.waUrl) window.open(picked.waUrl, '_blank', 'noopener');
+    } catch (e) {
+      alert('Errore generazione link firma: ' + e.message);
+    }
+  };
 
   window.incApriPraticaHub = function (idIncarico) {
     const rec = (window.incHubLista || []).find((x) => x.idIncarico === idIncarico);

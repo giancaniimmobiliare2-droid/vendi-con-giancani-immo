@@ -1,0 +1,521 @@
+/* ============================================================================
+ * 🎨 TEMA EDITORIALE MEDITERRANEO — VENDI CON GIANCANI IMMO
+ * Palette calda e autorevole (Avorio #FAF8F5, Blu Notte #162A45, Bordeaux #8B1E2D, Salvia #1E7A5F)
+ * + Animazioni Mascotte "Dottorino Immobiliare Giancani" + Cappellino di Natale
+ * — Immobiliare Giancani
+ * ============================================================================ */
+
+:root {
+  --ig-ivory: #faf8f5;
+  --ig-surface: #ffffff;
+  --ig-sand: #e7dfd4;
+  --ig-navy: #162a45;
+  --ig-navy-soft: #243b5a;
+  --ig-burgundy: #8b1e2d;
+  --ig-burgundy-dark: #6f1622;
+  --ig-sage: #1e7a5f;
+  --ig-sage-soft: #ecf7f2;
+  --ig-amber: #b45309;
+  --ig-text: #1c2430;
+  --ig-muted: #5c6675;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+  background-color: var(--ig-ivory) !important;
+  color: var(--ig-text) !important;
+}
+
+h1, h2, h3 {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  color: var(--ig-navy) !important;
+  letter-spacing: -0.01em;
+}
+
+.app-header {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ig-sand) !important;
+  box-shadow: 0 2px 10px rgba(22, 42, 69, 0.05) !important;
+}
+
+.header-titles h1 {
+  font-family: 'Playfair Display', Georgia, serif !important;
+  font-size: 16px !important;
+  color: var(--ig-navy) !important;
+}
+
+.header-sub {
+  color: var(--ig-muted) !important;
+  font-weight: 600 !important;
+}
+
+.badge-venditori {
+  background: var(--ig-burgundy) !important;
+  box-shadow: none !important;
+  font-size: 10px !important;
+  letter-spacing: 0.6px !important;
+  padding: 5px 10px !important;
+}
+
+.card-kpi {
+  background: var(--ig-surface) !important;
+  border: 1px solid var(--ig-sand) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 4px 18px rgba(22, 42, 69, 0.045) !important;
+  padding: 18px 16px !important;
+}
+
+.hero-card {
+  background: linear-gradient(180deg, #ffffff 0%, #faf6f0 100%) !important;
+  border: 1px solid #dfd4c5 !important;
+}
+
+.btn-primary {
+  background: var(--ig-navy) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  min-height: 46px;
+  font-weight: 700 !important;
+  box-shadow: 0 3px 10px rgba(22, 42, 69, 0.14) !important;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-accent-brand {
+  background: var(--ig-burgundy) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 12px !important;
+  min-height: 46px;
+  padding: 11px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  box-shadow: 0 4px 12px rgba(139, 30, 45, 0.18);
+}
+.btn-accent-brand:active { transform: scale(0.98); }
+
+.btn-outline {
+  background: #ffffff !important;
+  color: var(--ig-navy) !important;
+  border: 1.5px solid #d5cab9 !important;
+  border-radius: 12px !important;
+  min-height: 44px;
+  font-weight: 700 !important;
+}
+
+.btn-wa {
+  background: var(--ig-sage) !important;
+  border-radius: 12px !important;
+  min-height: 46px;
+  font-weight: 700 !important;
+}
+
+.bottom-nav {
+  background: rgba(255, 255, 255, 0.98) !important;
+  border-top: 1px solid var(--ig-sand) !important;
+  box-shadow: 0 -4px 16px rgba(22, 42, 69, 0.05) !important;
+}
+
+.bottom-nav button {
+  color: var(--ig-muted) !important;
+  font-weight: 600 !important;
+}
+
+.bottom-nav button.active {
+  color: var(--ig-burgundy) !important;
+  font-weight: 800 !important;
+}
+
+/* ── ONBOARDING PRIMA VOLTA & CRUSCOTTO INTUITIVO ── */
+.ig-first-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(22, 42, 69, 0.62);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ig-first-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--ig-surface);
+  border: 1px solid var(--ig-sand);
+  border-radius: 22px;
+  padding: 22px 18px;
+  text-align: center;
+  box-shadow: 0 18px 46px rgba(22, 42, 69, 0.22);
+}
+
+.ig-first-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--ig-burgundy);
+  background: #f9ecee;
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.ig-first-card h2 {
+  font-size: 21px;
+  margin-bottom: 6px;
+}
+
+.ig-first-card p {
+  font-size: 13.5px;
+  color: var(--ig-muted);
+  margin-bottom: 16px;
+  line-height: 1.45;
+}
+
+.ig-first-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ig-home-status-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ig-status-pill {
+  background: #faf8f5;
+  border: 1px solid var(--ig-sand);
+  border-radius: 13px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.ig-status-pill strong {
+  display: block;
+  font-size: 15px;
+  color: var(--ig-navy);
+  font-weight: 800;
+}
+
+.ig-status-pill span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--ig-muted);
+  margin-top: 2px;
+}
+
+.ig-home-two-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ig-quick-link-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.ig-quick-link-row button {
+  flex: 1 1 45%;
+  min-height: 40px;
+  font-size: 12.5px;
+  padding: 8px 10px;
+}
+
+/* ── DOTTORINO IMMOBILIARE GIANCANI (ANIMAZIONI VIVE STILE CARTONE + PARTICELLE + CAPPELLINO) ── */
+.dott-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ig-ivory);
+  border: 2.5px solid #e3d8c9;
+  box-shadow: 0 6px 18px rgba(22, 42, 69, 0.12);
+  overflow: visible;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dott-img-frame {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  position: relative;
+}
+
+.dott-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+  transform-origin: center 75%;
+}
+
+.dott-santa-hat {
+  position: absolute;
+  top: -24%;
+  left: 50%;
+  width: 74%;
+  height: auto;
+  transform: translateX(-48%) rotate(-8deg);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(22, 42, 69, 0.24));
+  transform-origin: bottom center;
+  animation: dottHatBounce 1.15s ease-in-out infinite;
+  z-index: 6;
+}
+
+.dott-mood-badge {
+  position: absolute;
+  bottom: -5px;
+  right: -5px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1.5px solid var(--ig-sand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.14);
+  z-index: 7;
+}
+
+/* Effetti particellari e gesti vivi sovrapposti */
+.dott-fx {
+  position: absolute;
+  inset: -12px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.dott-confetti-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  animation: dottConfettiFall 1.5s linear infinite;
+}
+.dott-confetti-dot:nth-child(1) { left: 8%; background: #8b1e2d; animation-delay: 0s; }
+.dott-confetti-dot:nth-child(2) { left: 26%; background: #f59e0b; animation-delay: 0.3s; }
+.dott-confetti-dot:nth-child(3) { left: 72%; background: #1e7a5f; animation-delay: 0.15s; }
+.dott-confetti-dot:nth-child(4) { left: 88%; background: #162a45; animation-delay: 0.45s; }
+.dott-confetti-dot:nth-child(5) { left: 50%; background: #ec4899; animation-delay: 0.7s; }
+
+.dott-tear {
+  position: absolute;
+  right: 22%;
+  top: 42%;
+  font-size: 13px;
+  animation: dottTearDrop 1.8s ease-in infinite;
+}
+
+.dott-steam {
+  position: absolute;
+  left: 16%;
+  bottom: 24%;
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 800;
+  animation: dottSteamRise 2s ease-out infinite;
+}
+
+.dott-sparkle {
+  position: absolute;
+  right: 4%;
+  top: 6%;
+  font-size: 14px;
+  animation: dottSparklePop 1.3s ease-in-out infinite;
+}
+
+/* Animazioni espressive ad alta vitalità (squash & stretch + ballo + testa che scuote) */
+.dott-anim-welcome {
+  animation: dottWelcomeAlive 2.2s ease-in-out infinite;
+}
+.dott-anim-welcome .dott-img {
+  animation: dottBreathZoom 2.2s ease-in-out infinite;
+}
+.dott-anim-welcome .dott-mood-badge {
+  animation: dottWaveHand 0.9s ease-in-out infinite;
+}
+
+.dott-anim-party {
+  animation: dottPartyJump 0.78s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+  border-color: var(--ig-sage) !important;
+  box-shadow: 0 0 0 5px rgba(30, 122, 95, 0.18), 0 10px 22px rgba(30, 122, 95, 0.22) !important;
+}
+.dott-anim-party .dott-img {
+  animation: dottPartySquash 0.78s ease-in-out infinite;
+}
+.dott-anim-party .dott-mood-badge {
+  animation: dottBadgePop 0.65s ease-in-out infinite;
+}
+
+.dott-anim-sad {
+  animation: dottSadShake 2.1s ease-in-out infinite;
+  border-color: #d9777f !important;
+}
+.dott-anim-sad .dott-mood-badge {
+  animation: dottPointNudge 0.85s ease-in-out infinite;
+}
+
+.dott-anim-wait {
+  animation: dottWaitSway 3s ease-in-out infinite;
+}
+
+.dott-tap-pop {
+  animation: dottTapBurst 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+}
+
+@keyframes dottWelcomeAlive {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+
+@keyframes dottBreathZoom {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+@keyframes dottWaveHand {
+  0%, 100% { transform: rotate(-16deg) scale(1); }
+  50% { transform: rotate(22deg) scale(1.16); }
+}
+
+@keyframes dottPartyJump {
+  0%, 100% { transform: translateY(0) rotate(-7deg); }
+  30% { transform: translateY(-13px) rotate(7deg); }
+  55% { transform: translateY(-2px) rotate(-6deg); }
+  80% { transform: translateY(-10px) rotate(6deg); }
+}
+
+@keyframes dottPartySquash {
+  0%, 100% { transform: scaleX(1.05) scaleY(0.95); }
+  35% { transform: scaleX(0.95) scaleY(1.08); }
+  70% { transform: scaleX(1.04) scaleY(0.97); }
+}
+
+@keyframes dottBadgePop {
+  0%, 100% { transform: scale(1) rotate(-10deg); }
+  50% { transform: scale(1.25) rotate(12deg); }
+}
+
+@keyframes dottSadShake {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  20% { transform: translateY(3px) rotate(-6deg); }
+  45% { transform: translateY(4px) rotate(5deg); }
+  70% { transform: translateY(3px) rotate(-4deg); }
+}
+
+@keyframes dottPointNudge {
+  0%, 100% { transform: translateX(0) scale(1); }
+  50% { transform: translateX(6px) scale(1.18); }
+}
+
+@keyframes dottWaitSway {
+  0%, 100% { transform: rotate(-2.5deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-3px); }
+}
+
+@keyframes dottHatBounce {
+  0%, 100% { transform: translateX(-48%) rotate(-10deg) translateY(0); }
+  50% { transform: translateX(-48%) rotate(4deg) translateY(-4px); }
+}
+
+@keyframes dottConfettiFall {
+  0% { transform: translateY(-6px) rotate(0deg) scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(68px) rotate(320deg) scale(1); opacity: 0; }
+}
+
+@keyframes dottTearDrop {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translateY(24px) scale(1); opacity: 0; }
+}
+
+@keyframes dottSteamRise {
+  0% { transform: translateY(0) scale(0.8); opacity: 0; }
+  35% { opacity: 0.85; }
+  100% { transform: translateY(-22px) scale(1.25); opacity: 0; }
+}
+
+@keyframes dottSparklePop {
+  0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.4; }
+  50% { transform: scale(1.25) rotate(25deg); opacity: 1; }
+}
+
+@keyframes dottTapBurst {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.22) translateY(-10px) rotate(6deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+/* Card parlante del Dottorino */
+.dott-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid var(--ig-sand);
+}
+.dott-card.is-party {
+  background: linear-gradient(135deg, #f3fbf7 0%, #e6f5ee 100%);
+  border-color: #9dd4be;
+}
+.dott-card.is-sad {
+  background: linear-gradient(135deg, #fff8f8 0%, #fdf0f1 100%);
+  border-color: #e9bfc4;
+}
+.dott-card.is-wait {
+  background: linear-gradient(135deg, #faf8f5 0%, #f3efe8 100%);
+  border-color: #ded4c6;
+}
+
+.dott-name-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+  color: var(--ig-burgundy);
+  margin-bottom: 2px;
+}
+
+.dott-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ig-navy);
+  line-height: 1.3;
+}
+
+.dott-sub {
+  font-size: 12.5px;
+  color: var(--ig-muted);
+  margin-top: 3px;
+  line-height: 1.4;
+}

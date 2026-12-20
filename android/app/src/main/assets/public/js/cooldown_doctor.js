@@ -7,34 +7,37 @@
   let lastCycleMs = 0;
 
   function svgDoctorState(mode) {
-    let s = '<svg viewBox="0 0 84 84" class="vp-cd-svg" aria-hidden="true">';
-    s += '<path d="M14 84 L14 48 Q14 32 42 32 Q70 32 70 48 L70 84 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>';
-    s += '<path d="M30 34 L42 54 L54 34" fill="none" stroke="#64748b" stroke-width="2.2"/>';
-    s += '<circle cx="30" cy="34" r="3" fill="#1e293b"/><circle cx="54" cy="34" r="3" fill="#1e293b"/>';
-    s += '<circle cx="42" cy="22" r="16" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>';
-    if (mode === 'sleep') {
-      s += '<path d="M34 21 Q37 25 40 21" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>';
-      s += '<path d="M44 21 Q47 25 50 21" fill="none" stroke="#451a03" stroke-width="2" stroke-linecap="round"/>';
-      s += '<ellipse cx="42" cy="29" rx="2.6" ry="3.2" fill="#7c2d12"/>';
-      s += '<text x="58" y="13" font-size="11" fill="#4f46e5" font-weight="900">Zzz</text>';
-    } else if (mode === 'active') {
-      s += '<circle cx="37" cy="20" r="3.6" fill="#ffffff"/><circle cx="37" cy="20" r="2.1" fill="#0f172a"/>';
-      s += '<circle cx="47" cy="20" r="3.6" fill="#ffffff"/><circle cx="47" cy="20" r="2.1" fill="#0f172a"/>';
-      s += '<path d="M35 27 Q42 34 49 27" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>';
-      s += '<text x="61" y="14" font-size="13">⚡</text>';
-    } else if (mode === 'almost') {
-      s += '<circle cx="37" cy="20" r="3.8" fill="#ffffff"/><circle cx="37" cy="20" r="2.2" fill="#dc2626"/>';
-      s += '<circle cx="47" cy="20" r="3.8" fill="#ffffff"/><circle cx="47" cy="20" r="2.2" fill="#dc2626"/>';
-      s += '<path d="M35 27 Q42 35 49 27" fill="none" stroke="#991b1b" stroke-width="2.5" stroke-linecap="round"/>';
-      s += '<text x="59" y="15" font-size="14">⏰</text>';
-    } else {
-      s += '<circle cx="37" cy="19" r="2.8" fill="#0f172a"/><circle cx="47" cy="19" r="2.8" fill="#0f172a"/>';
-      s += '<path d="M34 26 Q42 36 50 26" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round"/>';
-      s += '<circle cx="11" cy="12" r="3" fill="#ec4899"/><circle cx="73" cy="10" r="3" fill="#2563eb"/>';
-      s += '<circle cx="10" cy="30" r="3" fill="#10b981"/><circle cx="74" cy="29" r="3" fill="#f59e0b"/>';
+    if (typeof window.igDottorinoAvatarHtml === 'function') {
+      const mood = mode === 'sad' ? 'sad' : (mode === 'sleep' || mode === 'active' || mode === 'almost') ? 'wait' : 'party';
+      return window.igDottorinoAvatarHtml(mood, 72);
     }
-    return s + '</svg>';
+    return '';
   }
+
+  let lastDocsPartyFired = false;
+  window.vpRenderDocsDoctor = function (containerEl, docsList) {
+    if (!containerEl || !Array.isArray(docsList) || !docsList.length) {
+      if (containerEl) containerEl.innerHTML = '';
+      return;
+    }
+    const mancanti = docsList.filter((d) => !d.presente);
+    if (mancanti.length === 0) {
+      containerEl.innerHTML = typeof window.igDottorinoCardHtml === 'function'
+        ? window.igDottorinoCardHtml('party', 'Evviva! Tutti i documenti sono in linea', 'Fascicolo completo al 100%: ottima notizia per vendere al meglio! — Immobiliare Giancani', 76)
+        : '';
+      if (!lastDocsPartyFired) {
+        lastDocsPartyFired = true;
+        if (typeof window.vpPlayHappyMusic === 'function') window.vpPlayHappyMusic();
+        if (typeof window.vpStartCelebration === 'function') window.vpStartCelebration();
+      }
+    } else {
+      lastDocsPartyFired = false;
+      const nomiMancanti = mancanti.map((d) => `<strong>${d.nome}</strong>`).join(', ');
+      containerEl.innerHTML = typeof window.igDottorinoCardHtml === 'function'
+        ? window.igDottorinoCardHtml('sad', 'Un piccolo passo ancora — Manca questo:', `👉 ${nomiMancanti}`, 76)
+        : '';
+    }
+  };
 
   function isNotifGranted() {
     if (localStorage.getItem('vp_notif_enabled') === '1') return true;

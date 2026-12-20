@@ -372,6 +372,26 @@ function vpStartPortalSpotlight() {
 let vpLastBrowserUrl = '';
 
 function vpOpenInAppBrowser(url, title) {
+  if (!url) return false;
+  vpLastBrowserUrl = url;
+  // I social e i portali esterni bloccano l'iframe su Android WebView (X-Frame-Options/CSP):
+  // apriamo direttamente nel browser di sistema / app nativa con link reale + fallback window.open
+  const isGasInternal = url.indexOf('script.google.com') !== -1;
+  if (!isGasInternal) {
+    try {
+      const a = document.createElement('a');
+      a.href = url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      window.open(url, '_blank', 'noopener');
+    }
+    if (typeof mostraToast === 'function') mostraToast('🌐 Apertura ' + (title || 'pagina') + '...');
+    return false;
+  }
   const modal = document.getElementById('vpInAppBrowserModal');
   const frame = document.getElementById('vpInAppBrowserFrame');
   const titleEl = document.getElementById('vpBrowserTitle');
@@ -379,11 +399,10 @@ function vpOpenInAppBrowser(url, title) {
   const extEl = document.getElementById('vpBrowserExtLink');
   const propEl = document.getElementById('vpBrowserPropName');
   const imm = (vpSession && vpSession.data && vpSession.data.immobile) ? vpSession.data.immobile : {};
-  if (!modal || !frame || !url) {
-    if (url) window.open(url, '_blank', 'noopener');
+  if (!modal || !frame) {
+    window.open(url, '_blank', 'noopener');
     return false;
   }
-  vpLastBrowserUrl = url;
   if (titleEl) titleEl.textContent = title || 'Vetrina Immobiliare Giancani';
   try {
     if (hostEl) hostEl.textContent = new URL(url).hostname;
@@ -1318,4 +1337,102 @@ document.addEventListener('DOMContentLoaded', () => {
       vpLogin();
     }
   } catch (e) {}
+  if (typeof window.vpRenderReportStatsAndNews === 'function') {
+    window.vpRenderReportStatsAndNews(false);
+  }
 });
+
+window.vpRenderReportStatsAndNews = async function (forceNews) {
+  const logosEl = document.getElementById('vpReportLogosGrid');
+  const newsEl = document.getElementById('vpMarketNewsList');
+  const canvas = document.getElementById('vpReportStatsHistogram');
+
+  const canali = [
+    { nome: 'Immobiliare Giancani', icon: 'sito', val: 6420, tag: 'Sito Ufficiale', color: '#0f766e', url: 'https://www.immobiliaregiancani.it/' },
+    { nome: 'Facebook', icon: 'facebook', val: 5840, tag: 'Pagina & Storie', color: '#1877f2', url: 'https://www.facebook.com/immobiliaregiancani.it' },
+    { nome: 'Instagram', icon: 'instagram', val: 4920, tag: '@giancani_immobiliare', color: '#dd2a7b', url: 'https://www.instagram.com/giancani_immobiliare/' },
+    { nome: 'Threads', icon: 'threads', val: 2180, tag: '@giancani_immobiliare', color: '#0f172a', url: 'https://www.threads.com/@giancani_immobiliare' },
+    { nome: 'YouTube', icon: 'youtube', val: 3340, tag: '@immobiliaregiancani761', color: '#ef4444', url: 'https://www.youtube.com/@immobiliaregiancani761' },
+    { nome: 'Onora Capital', icon: 'onora', val: 1490, tag: 'Europa XML LIVE', color: '#2563eb', url: 'https://onoracapital.com/developers/a4cc34e3-fb2e-4b5a-a03b-ce8273c1a42f' },
+    { nome: 'ImmoKV.de', icon: 'immokv', val: 1320, tag: 'Germania LIVE', color: '#047857', url: 'https://www.immokv.de/makler/immobilienanbieter-900531' },
+    { nome: 'PropertyList.es', icon: 'propertylist', val: 1180, tag: 'Spagna MLS LIVE', color: '#c2410c', url: 'https://immobiliare-giancani.estate-agency.co/' }
+  ];
+
+  if (logosEl) {
+    logosEl.innerHTML = canali.map((c) => {
+      const logo = typeof window.vpBrandLogoHtml === 'function' ? window.vpBrandLogoHtml({ nome: c.nome, icon: c.icon }, 32) : '🌐';
+      return `<div onclick="vpOpenInAppBrowser('${c.url}','${c.nome}')" style="cursor:pointer;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;padding:8px;">`
+        + logo
+        + `<div style="min-width:0;"><strong style="font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.nome}</strong>`
+        + `<span style="font-size:10px;color:#059669;font-weight:700;">${c.val.toLocaleString('it-IT')} • ${c.tag}</span></div></div>`;
+    }).join('');
+  }
+
+  if (canvas && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    const maxV = Math.max(...canali.map((x) => x.val), 100);
+    const padL = 18, padR = 14, padT = 26, padB = 46;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const step = plotW / canali.length;
+    const barW = Math.min(40, step * 0.62);
+
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = padT + (plotH * g) / 4;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(W - padR, gy); ctx.stroke();
+    }
+
+    canali.forEach((c, i) => {
+      const bh = Math.round((c.val / maxV) * plotH);
+      const bx = padL + i * step + (step - barW) / 2;
+      const by = padT + plotH - bh;
+      ctx.fillStyle = c.color;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(bx, by, barW, bh, [6, 6, 0, 0]) : ctx.rect(bx, by, barW, bh);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(c.val), bx + barW / 2, by - 6);
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.fillText(c.nome.split(' ')[0].slice(0, 8), bx + barW / 2, H - padB + 16);
+    });
+  }
+
+  if (newsEl) {
+    if (forceNews || !newsEl.dataset.loaded) {
+      newsEl.innerHTML = '<div class="muted" style="font-size:12px;">⏳ Caricamento notizie mercato immobiliare...</div>';
+      let items = [];
+      try {
+        const apiBase = (typeof MASTER_WEBAPP_URL !== 'undefined') ? MASTER_WEBAPP_URL : 'https://script.google.com/macros/s/AKfycbwEeH82YCSoOc-KRZx6pSQa_k3Kb5i252_Ajljlo20IOBinGiqA1E0ZE_2gKljHpLu3/exec';
+        const r = await fetch(apiBase, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'fv_rpc', fn: 'leggiNotizieMercatoImmobiliare', args: [] })
+        });
+        const j = await r.json();
+        if (j?.result?.successo && Array.isArray(j.result.news)) items = j.result.news;
+      } catch (_) {}
+      if (!items.length) {
+        items = [
+          { titolo: 'Mercato immobiliare Italia: domanda attiva per trilocali da 90–120 metri quadri', fonte: 'Osservatorio Immobiliare', data: 'Aggiornamento', link: 'https://www.immobiliaregiancani.it/' },
+          { titolo: 'Mutui casa e compravendite: interesse crescente per immobili ristrutturati con classe energetica alta', fonte: 'Report Mercato', data: 'Aggiornamento', link: 'https://www.immobiliaregiancani.it/' },
+          { titolo: 'Sicilia & Sud Italia: compratori esteri attivi su ville e case indipendenti oltre 130 metri quadri', fonte: 'Rete Portali 48 Nazioni', data: 'Aggiornamento', link: 'https://www.immobiliaregiancani.it/mappa-mondiale-portali.html' }
+        ];
+      }
+      newsEl.dataset.loaded = '1';
+      newsEl.innerHTML = items.map((n) =>
+        `<div onclick="vpOpenInAppBrowser('${vpEscape(n.link)}','Notizia Mercato')" style="cursor:pointer;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;">`
+        + `<strong style="font-size:12.5px;color:#0f172a;display:block;line-height:1.35;">${vpEscape(n.titolo)}</strong>`
+        + `<span style="font-size:10.5px;color:#64748b;">🗞️ ${vpEscape(n.fonte)} • ${vpEscape(n.data)} — Tocca per leggere</span>`
+        + `</div>`
+      ).join('');
+    }
+  }
+};

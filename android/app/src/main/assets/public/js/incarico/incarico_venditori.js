@@ -12,7 +12,7 @@
       <div id="inc_listaVenditori"></div>
       <input type="file" id="inc_inputFotocamera" accept="image/*" capture="environment" style="display:none">
       <input type="file" id="inc_inputGalleria" accept="image/*" style="display:none">
-      <div class="inc-nav"><button type="button" class="inc-btn-sec" onclick="incGoStep(2)">← Indietro</button><button type="button" class="inc-btn" onclick="incGoStep(4)">Avanti → Antiriciclaggio</button></div>
+      <div class="inc-nav"><button type="button" class="inc-btn-sec" onclick="incGoStep(2)">← Indietro</button><button type="button" class="inc-btn" onclick="incGoStep(5)">Avanti → Firma &amp; Invia</button></div>
     </div>`;
     const lista = document.getElementById('inc_listaVenditori');
     if (lista && lista.children.length === 0) window.incAggiungiVenditore();
@@ -43,7 +43,7 @@
       <div class="inc-flex-row"><select class="vend-prefisso">${['+39', '+49', '+32', '+33', '+34', '+44', '+41', '+43'].map((p) => `<option value="${p}"${p === pref ? ' selected' : ''}>${p}</option>`).join('')}</select><input class="vend-tel" type="tel" placeholder="Cellulare WhatsApp" value="${esc(num)}"></div>
       <div class="inc-flex-row"><input class="vend-quota" type="text" placeholder="Quota % (es. 50%)" value="${esc(d.quota)}"><button type="button" class="inc-btn-sm" onclick="incRicalcolaQuote()">Auto %</button></div>
       <div class="inc-otp-box"><button type="button" class="inc-btn-sm" onclick="incInviaOtp('${id}')">📲 Invia OTP</button><input class="input-otp" type="text" maxlength="4" placeholder="OTP"><button type="button" class="inc-btn-sm" onclick="incVerificaOtp('${id}')">OK</button><span class="spia-otp" style="display:${d.autenticato ? 'inline' : 'none'};color:#059669;font-weight:800;">✅ OK</span></div>
-      <div class="blocco-canvas-venditore"><span id="statusFirma_${id}" style="font-size:11px;font-weight:800;color:#dc2626;">✍️ Da Firmare</span><button type="button" class="inc-btn-sm" onclick="incApriFirmaFullscreen('${id}')">Firma in-App ✍️</button></div>`;
+      <div class="blocco-canvas-venditore"><span id="statusFirma_${id}" style="font-size:11px;font-weight:800;color:${d.giaFirmato ? '#059669' : '#dc2626'};">${d.giaFirmato ? '✅ Già Firmato' : '✍️ Da Firmare'}</span><button type="button" class="inc-btn-sm" onclick="incApriFirmaFullscreen('${id}')">${d.giaFirmato ? 'Rifirma ✍️' : 'Firma in-App ✍️'}</button></div>`;
     lista.appendChild(card);
     window.incRicalcolaQuote();
   };

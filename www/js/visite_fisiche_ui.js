@@ -17,25 +17,20 @@
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
+  function ensureDanceCss() {
+    if (document.getElementById('vpDoctorDanceCss')) return;
+    const st = document.createElement('style');
+    st.id = 'vpDoctorDanceCss';
+    st.textContent = '@keyframes vpDoctorDance{0%,100%{transform:translateY(0) rotate(-4deg)}25%{transform:translateY(-8px) rotate(5deg)}50%{transform:translateY(0) rotate(-5deg)}75%{transform:translateY(-6px) rotate(4deg)}} .vp-doc-dance{animation:vpDoctorDance 0.9s ease-in-out infinite;display:inline-block;}';
+    document.head.appendChild(st);
+  }
+
   function svgHappyPartyDoctor() {
-    const conf = ['#ec4899', '#f59e0b', '#38bdf8', '#22c55e', '#a855f7', '#ef4444']
-      .map((c, i) => {
-        const a = (i / 6) * Math.PI * 2;
-        const x = (48 + Math.cos(a) * 38).toFixed(1);
-        const y = (48 + Math.sin(a) * 38).toFixed(1);
-        return `<rect x="${x}" y="${y}" width="6" height="6" rx="1.5" fill="${c}" transform="rotate(${i * 60} ${x} ${y})"/>`;
-      }).join('');
-    return `<svg viewBox="0 0 96 96" class="vp-vis-doc-svg" aria-label="Dottorino festoso">${conf}
-      <g>
-        <path d="M28 62 Q48 75 68 62 L68 88 Q48 94 28 88 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
-        <path d="M38 63 Q48 73 58 63" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
-        <circle cx="48" cy="44" r="16" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
-        <path d="M34 33 L48 16 L62 33 Z" fill="#ec4899"/>
-        <circle cx="48" cy="15" r="3.5" fill="#fbbf24"/>
-        <circle cx="42" cy="43" r="2.4" fill="#0f172a"/><circle cx="54" cy="43" r="2.4" fill="#0f172a"/>
-        <path d="M40 50 Q48 58 56 50" fill="none" stroke="#047857" stroke-width="2.5" stroke-linecap="round"/>
-      </g>
-    </svg>`;
+    ensureDanceCss();
+    if (typeof window.igDottorinoAvatarHtml === 'function') {
+      return window.igDottorinoAvatarHtml('party', 82);
+    }
+    return '<div class="vp-doc-dance">🤞</div>';
   }
 
   function startVisiteConfetti(canvasEl) {
@@ -123,6 +118,43 @@
     if (total > 0) {
       startVisiteConfetti(document.getElementById('vpVisConfettiCanvas'));
     }
+  };
+
+  window.vpControllaNotificaVisitaConclusa = async function (masterUrl) {
+    try {
+      const r = await fetch(masterUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'fv_rpc', fn: 'leggiNotificheVisiteVenditore', args: [''] })
+      });
+      const j = await r.json();
+      const latest = j?.result?.latest;
+      if (!latest || !latest.idNotifica) return;
+      const lastSeen = localStorage.getItem('vp_last_visit_notif_id') || '';
+      if (lastSeen !== latest.idNotifica) {
+        localStorage.setItem('vp_last_visit_notif_id', latest.idNotifica);
+        const msg = `🏠 Qualcuno ha appena visto la tua casa (${latest.immobili || 'Immobile'})! Incrociamo le dita 🤞🎉 — Immobiliare Giancani`;
+        if (window.Capacitor?.Plugins?.LocalNotifications) {
+          window.Capacitor.Plugins.LocalNotifications.schedule({
+            notifications: [{ id: 2026, title: '🏡 Visita Conclusa!', body: msg, schedule: { at: new Date(Date.now() + 700) } }]
+          }).catch(() => null);
+        } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+          try { new Notification('🏡 Visita Conclusa!', { body: msg }); } catch (_) {}
+        }
+        const host = document.getElementById('tab-home') || document.body;
+        let banner = document.getElementById('vpVisitNotifBanner');
+        if (!banner && host) {
+          banner = document.createElement('div');
+          banner.id = 'vpVisitNotifBanner';
+          banner.style.cssText = 'background:linear-gradient(135deg,#ecfdf5,#d1fae5);border:2px solid #10b981;border-radius:16px;padding:12px;margin-bottom:12px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 16px rgba(16,185,129,.18);';
+          host.prepend(banner);
+        }
+        if (banner) {
+          banner.innerHTML = `<div style="width:62px;height:62px;flex-shrink:0;">${svgHappyPartyDoctor()}</div><div style="flex:1;"><strong style="color:#065f46;font-size:13.5px;">🤞🎉 Qualcuno ha visto casa tua!</strong><div style="font-size:12px;color:#047857;margin-top:3px;">${esc(latest.immobili || 'Immobile')} (${esc(latest.dataOra || '')}) — Il Dottorino balla in festa con le dita incrociate!</div></div>`;
+        }
+        if (typeof window.vpPlayHappyMusic === 'function') window.vpPlayHappyMusic();
+      }
+    } catch (_) {}
   };
 })();
 // — Immobiliare Giancani

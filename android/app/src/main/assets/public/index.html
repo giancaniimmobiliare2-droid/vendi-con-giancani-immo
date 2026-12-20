@@ -6,6 +6,7 @@
     <title>Vendi Con Giancani Immo</title>
     <link rel="stylesheet" href="./css/app.css">
     <link rel="stylesheet" href="./css/incarico.css">
+    <link rel="stylesheet" href="./css/giancani_redesign.css">
     <link rel="manifest" href="./manifest.json">
     <link rel="icon" href="./assets/icon-192.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,32 +28,40 @@
   <main class="main-container">
     <section id="tab-home" class="tab-panel active">
       <div class="card-kpi hero-card">
-        <h2>Vendi Casa al Massimo Valore</h2>
-        <p class="muted">L'app ufficiale per i proprietari che vogliono vendere con sicurezza, trasparenza e visibilità internazionale.</p>
-        <div class="pillars-grid">
-          <div class="pillar-item"><strong>🤝 Rapporti Umani</strong><span>Ascolto autentico, tutela legale e presenza costante fino al rogito.</span></div>
-          <div class="pillar-item"><strong>🚁 Droni 4K &amp; Video</strong><span>Riprese aeree cinematiche e dirette TV dedicate al tuo immobile.</span></div>
-          <div class="pillar-item"><strong>🎯 AI &amp; Targeting</strong><span>Incrocio mirato con acquirenti profilati e pronti all'acquisto.</span></div>
+        <div id="igHomeDottorinoSlot"></div>
+        <div class="ig-home-status-strip">
+          <div class="ig-status-pill" onclick="switchTabById('tab-fascicolo')">
+            <strong id="igHomeKpiDocs">0 / 6</strong>
+            <span>Documenti</span>
+          </div>
+          <div class="ig-status-pill" onclick="switchTabById('tab-cliente')">
+            <strong id="igHomeKpiVisite">In corso</strong>
+            <span>Visite Casa</span>
+          </div>
+          <div class="ig-status-pill" onclick="switchTabById('tab-cliente')">
+            <strong id="igHomeKpiStato">Accedi</strong>
+            <span>Area Riservata</span>
+          </div>
         </div>
-      </div>
-
-      <div class="card-kpi">
-        <h3>Accesso Rapido Venditori</h3>
-        <div class="actions-grid">
-          <button type="button" class="btn-primary" onclick="switchTabById('tab-cliente')">🔐 Area Cliente Immobile</button>
-          <button type="button" class="btn-primary" onclick="switchTabById('tab-report')">📊 Report Proprietari</button>
-          <button type="button" class="btn-primary" onclick="switchTabById('tab-fascicolo')">📂 Fascicolo &amp; Documenti</button>
-          <button type="button" class="btn-primary" onclick="switchTabById('tab-diretta')">📺 Diretta Venditori Live</button>
-          <button type="button" class="btn-outline" onclick="apriIncaricoDigitale()">✍️ Incarico Digitale</button>
+        <div class="ig-home-two-actions">
+          <button type="button" class="btn-accent-brand" onclick="switchTabById('tab-cliente')">Apri Casa Mia</button>
+          <button type="button" class="btn-primary" onclick="switchTabById('tab-report')">Statistiche</button>
+        </div>
+        <div class="ig-quick-link-row">
+          <button type="button" class="btn-outline" onclick="switchTabById('tab-fascicolo')">Documenti &amp; Valutazione</button>
+          <button type="button" class="btn-outline" onclick="apriIncaricoDigitale()">Incarico Digitale</button>
+          <button type="button" class="btn-outline" onclick="apriModalePrivacyVendi('')">Privacy &amp; Consensi</button>
+          <button type="button" class="btn-outline" onclick="igApriGuidaPrimaVolta(true)">Guida Rapida</button>
         </div>
       </div>
 
       <div class="card-kpi contact-card">
-        <p><strong>Sede:</strong> Corso Vittorio Veneto 151, Favara (AG)</p>
-        <p><strong>Sito:</strong> <a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener">www.immobiliaregiancani.it</a></p>
-        <div class="actions-row">
-          <a class="btn-wa" href="https://wa.me/393201667156" target="_blank" rel="noopener">💬 WhatsApp 320 166 7156</a>
-          <a class="btn-outline" href="mailto:giancaniimmobiliare@gmail.com">✉️ Email</a>
+        <h3 style="margin-bottom:6px;font-size:17px;">Il Tuo Consulente Dedicato</h3>
+        <p style="font-size:13px;"><strong>Sede:</strong> Corso Vittorio Veneto 151, Favara (AG)</p>
+        <p style="font-size:13px;"><strong>Sito:</strong> <a href="https://www.immobiliaregiancani.it/" target="_blank" rel="noopener">www.immobiliaregiancani.it</a></p>
+        <div class="actions-row" style="margin-top:10px;">
+          <a class="btn-wa" href="https://wa.me/393201667156" target="_blank" rel="noopener">WhatsApp 320 166 7156</a>
+          <a class="btn-outline" href="mailto:giancaniimmobiliare@gmail.com">Scrivi Email</a>
         </div>
         <p class="brand-footer">— Immobiliare Giancani</p>
       </div>
@@ -312,6 +321,23 @@
           <iframe id="reportFrame" title="Report Venditore Immobiliare Giancani"></iframe>
         </div>
       </div>
+
+      <div class="card-kpi" id="vpReportStatsCard">
+        <div class="preview-header">
+          <h3>📊 Statistiche Canali, Istogrammi &amp; Mercato</h3>
+          <button type="button" class="btn-sm" onclick="vpRenderReportStatsAndNews(true)">🔄 Aggiorna</button>
+        </div>
+        <p class="muted" style="margin-bottom:10px;">Copertura ufficiale con loghi dei canali, istogramma interazioni e notizie sul mercato immobiliare — Immobiliare Giancani</p>
+        <div id="vpReportLogosGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:8px;margin-bottom:12px;"></div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;margin-bottom:12px;">
+          <strong style="font-size:12.5px;color:#0f172a;display:block;margin-bottom:6px;">📈 Istogramma Visibilità &amp; Interazioni Canali</strong>
+          <canvas id="vpReportStatsHistogram" width="540" height="220" style="width:100%;height:auto;display:block;"></canvas>
+        </div>
+        <div>
+          <strong style="font-size:13px;color:#0f172a;display:block;margin-bottom:8px;">📰 Notizie sul Mercato Immobiliare</strong>
+          <div id="vpMarketNewsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </div>
     </section>
 
     <section id="tab-fascicolo" class="tab-panel">
@@ -320,6 +346,7 @@
           <h2>📂 Documenti Essenziali (6/6)</h2>
           <span id="docsProgress" class="progress-pill">0 / 6 pronti</span>
         </div>
+        <div id="docsDoctorBox" style="margin:10px 0;"></div>
         <div id="checklistDocs" class="grid-documents"></div>
         <div class="actions-row" style="margin-top:14px;">
           <button type="button" class="btn-primary" onclick="apriStanzaDaria()">🤖 Carica in Stanza Live DarIA</button>
@@ -367,20 +394,23 @@
       <div class="inc-header-bar">
         <div>
           <h2>✍️ Incarico di Vendita Nativo</h2>
-          <small>Compilazione, OTP e Firma direttamente nell'App — Immobiliare Giancani</small>
+          <small>Compilazione, OTP e Doppia Firma nell'App — Immobiliare Giancani</small>
         </div>
         <button type="button" class="inc-btn-sec" style="padding:7px 10px;font-size:11.5px;" onclick="switchTabById('tab-home')">← Esci</button>
       </div>
+      <div id="inc_doctorCoachBar"></div>
+      <div id="inc_clientHubBox" style="margin-bottom:10px;"></div>
+      <div id="inc_lockAgentBanner" class="inc-locked-banner" style="display:none;">🔒 Condizioni economiche e immobile predisposti dall'Agente Immobiliare: visiona tutto prima di firmare nello Step 3/5.</div>
       <div id="incPrefillBanner" style="display:none;margin-bottom:8px;">
         <button type="button" id="incPrefillBtn" class="inc-btn-sm" style="width:100%;padding:9px;">⚡ Importa Dati dal Mio Immobile Loggato</button>
       </div>
-      <div class="inc-step-bar">
+      <div class="inc-step-bar inc-step-bar-5">
         <button type="button" class="inc-step-chip active" data-step="1" onclick="incGoStep(1)">1.Dati</button>
         <button type="button" class="inc-step-chip" data-step="2" onclick="incGoStep(2)">2.Patti</button>
         <button type="button" class="inc-step-chip" data-step="3" onclick="incGoStep(3)">3.Vend.</button>
-        <button type="button" class="inc-step-chip" data-step="4" onclick="incGoStep(4)">4.AML</button>
-        <button type="button" class="inc-step-chip" data-step="5" onclick="incGoStep(5)">5.Firma</button>
-        <button type="button" class="inc-step-chip" data-step="6" onclick="incGoStep(6)">6.Invia</button>
+        <button type="button" class="inc-step-chip" data-step="4" style="display:none;" onclick="incGoStep(4)">4.AML</button>
+        <button type="button" class="inc-step-chip" data-step="5" onclick="incGoStep(5)">4.Firma</button>
+        <button type="button" class="inc-step-chip" data-step="6" onclick="incGoStep(6)">5.Invia</button>
       </div>
       <div id="incLoader" class="inc-loader">⏳ <span class="inc-loader-msg">Elaborazione...</span></div>
       <div id="incRootContainer">
@@ -422,6 +452,35 @@
     <iframe id="vpInAppBrowserFrame" class="vp-browser-frame" title="Browser Interno Immobiliare Giancani" sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation"></iframe>
   </div>
 
+  <div id="privacyVendiOverlay" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.72);z-index:9999;align-items:center;justify-content:center;padding:14px;overflow-y:auto;">
+    <div style="background:#fff;border-radius:18px;max-width:480px;width:100%;padding:18px;box-shadow:0 12px 36px rgba(0,0,0,.25);color:#0f172a;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:17px;color:#0f766e;">🔐 Consenso Privacy &amp; Comunicazioni</h3>
+        <button type="button" onclick="chiudiModalePrivacyVendi()" style="background:#e2e8f0;border:none;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+      <p style="font-size:12px;color:#475569;margin:0 0 10px;">App Ufficiale <strong>Vendi Con Giancani Immo</strong></p>
+      <input id="pvAppNome" type="text" placeholder="Nome e Cognome" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:6px;">
+      <input id="pvAppTel" type="tel" placeholder="Numero di Telefono" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:6px;">
+      <input id="pvAppEmail" type="email" placeholder="Google Email / Email" style="width:100%;box-sizing:border-box;padding:9px;border:1px solid #cbd5e1;border-radius:10px;margin-bottom:8px;">
+      <label style="display:flex;gap:8px;align-items:flex-start;background:#f1f5f9;padding:10px;border-radius:10px;margin-bottom:8px;font-size:12px;line-height:1.35;">
+        <input type="checkbox" id="pvAppChkExt" checked style="width:18px;height:18px;margin-top:2px;">
+        <span><strong>Privacy &amp; Aziende Esterne:</strong> Autorizzo il trattamento dei dati personali (GDPR) e la loro condivisione/trattamento con <strong>aziende partner esterne</strong> per servizi immobiliari, tecnici, creditizi e promozionali.</span>
+      </label>
+      <label style="display:flex;gap:8px;align-items:flex-start;background:#f1f5f9;padding:10px;border-radius:10px;margin-bottom:8px;font-size:12px;line-height:1.35;">
+        <input type="checkbox" id="pvAppChkCanali" checked style="width:18px;height:18px;margin-top:2px;">
+        <span><strong>Comunicazioni Multi-Canale:</strong> Autorizzo l'invio di qualsiasi comunicazione tramite <strong>WhatsApp, Telegram, Google Email e sul mio numero telefonico</strong>.</span>
+      </label>
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px;">✍️ Firma Digitale:</div>
+      <canvas id="pvAppPad" style="width:100%;height:115px;border:1.5px dashed #94a3b8;border-radius:10px;background:#fff;touch-action:none;"></canvas>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <button type="button" onclick="pulisciFirmaPrivacyVendi()" style="flex:1;padding:9px;border:none;border-radius:10px;background:#e2e8f0;font-weight:700;">🧹 Pulisci</button>
+        <button type="button" id="btnPvAppSave" onclick="salvaPrivacyVendiDaApp()" style="flex:2;padding:10px;border:none;border-radius:10px;background:#0f766e;color:#fff;font-weight:800;">✅ Conferma e Accetta</button>
+      </div>
+      <div id="pvAppStatus" style="font-size:12px;font-weight:700;text-align:center;margin-top:8px;"></div>
+      <div style="text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-top:8px;">— Immobiliare Giancani</div>
+    </div>
+  </div>
+
   <div id="toastMsg" class="toast"></div>
   <script src="./js/portali_links.js"></script>
   <script src="./js/charts_3d.js"></script>
@@ -429,12 +488,15 @@
   <script src="./js/story_styles.js"></script>
   <script src="./js/editor_presets.js"></script>
   <script src="./js/oauth_ui.js"></script>
+  <script src="./js/dottorino_giancani.js"></script>
   <script src="./js/cooldown_doctor.js"></script>
   <script src="./js/video_immobile_window.js"></script>
   <script src="./js/visite_fisiche_ui.js"></script>
   <script src="./js/pubblicazioni_social_ui.js"></script>
   <script src="./js/portale_cliente.js"></script>
   <script src="./js/portali_social_directory.js"></script>
+  <script src="./js/incarico/incarico_coach.js"></script>
+  <script src="./js/incarico/incarico_hub.js"></script>
   <script src="./js/incarico/incarico_api.js"></script>
   <script src="./js/incarico/incarico_dati.js"></script>
   <script src="./js/incarico/incarico_venditori.js"></script>
